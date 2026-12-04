@@ -22,7 +22,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (types.length === 0) error(400, 'Nenhum tipo de POI válido selecionado');
 
 	const minutes = clamp(body.minutes, 1, 60, 15);
-	const resolution = clamp(body.resolution, 10, 150, 75);
+	const resolution = clamp(body.resolution, 10, 150, 60); // 60: abaixo de 3 s com dados reais (75 demorava ~3,8 s)
 	const top = clamp(body.top, 1, 20, 5);
 	const maxDistance = SPEED_M_PER_MIN[travel] * minutes;
 
