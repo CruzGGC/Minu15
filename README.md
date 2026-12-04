@@ -270,7 +270,9 @@ Minu15/
   │   ├── geoapi/                   # Cache de dados da GeoAPI.pt
   │   └── location_data/            # Cache de dados de localização
   ├── config/                       # Ficheiros de configuração
-  │   ├── api_config.js             # Configuração de APIs
+  │   ├── api_config.php            # URLs das APIs (segredos em local_config.php)
+  │   ├── db_config.php             # Ligação PostgreSQL/PostGIS
+  │   ├── local_config.example.php  # Modelo para config/local_config.php
   │   └── map_config.js             # Configuração de mapas
   ├── css/                          # Folhas de estilo
   │   ├── style.css                 # Estilos principais
@@ -319,26 +321,19 @@ Minu15/
 
 2. Configure um servidor web (Apache, Nginx) para apontar para a diretoria do projeto.
 
-3. Certifique-se de que o PHP está configurado corretamente e as extensões necessárias estão ativadas.
+3. Ative as extensões PHP `pgsql`, `curl` e `mbstring` (PHP 7.4+).
 
-4. Crie as diretorias de cache se não existirem:
-   ```
-   mkdir -p cache/geoapi cache/location_data
-   ```
+4. Copie `config/local_config.example.php` para `config/local_config.php` e preencha:
+   - `ORS_API_KEY` — chave OpenRouteService (as isócronas usam `https://api.heigit.org/openrouteservice`; o antigo `api.openrouteservice.org` foi desligado)
+   - credenciais da base de dados PostgreSQL/PostGIS (`DB_*`)
+   - `GEOAPI_URL` — por defeito a instância pública `https://json.geoapi.pt`
+   - `ADMIN_USER` / `ADMIN_PASSWORD_HASH` para a página `admin_cache.php`
 
-5. Defina as permissões corretas:
-   ```
-   chmod -R 755 cache/
-   ```
+   Este ficheiro é ignorado pelo Git. Também pode usar variáveis de ambiente com os mesmos nomes.
 
-6. Configure as chaves de API no ficheiro `config/api_config.js` (substitua com as suas próprias chaves):
-   ```javascript
-   const API_KEYS = {
-     openrouteservice: 'SUA_CHAVE_AQUI',
-   };
-   ```
+5. Garanta que a diretoria `cache/` é gravável pelo servidor web (`cache/.htaccess` bloqueia o acesso direto em Apache).
 
-7. Aceda à aplicação através do navegador.
+6. Aceda à aplicação através do navegador.
 
 ## Resolução de Problemas Comuns
 

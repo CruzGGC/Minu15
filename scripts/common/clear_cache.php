@@ -14,27 +14,15 @@ if (!$isCli) {
     // Se estiver a ser executado num servidor web, definir cabeçalhos e verificar acesso de administrador
     header('Content-Type: text/html; charset=utf-8');
     
-    // Verificação de autenticação simples - substitua pelo seu método de autenticação real
-    $isAuthenticated = false;
-    
-    // Verificar cookie ou sessão de administrador
-    if (isset($_COOKIE['admin_authenticated']) || (isset($_SESSION['admin_authenticated']) && $_SESSION['admin_authenticated'] === true)) {
-        $isAuthenticated = true;
+    // Apenas sessões autenticadas em admin_cache.php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Strict']);
     }
-    
-    // Se não autenticado, verificar autenticação básica
-    if (!$isAuthenticated && isset($_SERVER['PHP_AUTH_USER'])) {
-        // Substitua pela sua verificação de credenciais de administrador real
-        if ($_SERVER['PHP_AUTH_USER'] === 'admin' && $_SERVER['PHP_AUTH_PW'] === 'adminpassword') {
-            $isAuthenticated = true;
-        }
-    }
-    
+    $isAuthenticated = !empty($_SESSION['admin_authenticated']);
+
     // Se ainda não autenticado, exigir autenticação básica
     if (!$isAuthenticated) {
-        header('WWW-Authenticate: Basic realm="Gestão de Cache"');
-        header('HTTP/1.0 401 Unauthorized');
-        echo '<h1>Autenticação Necessária</h1>';
+        header('Location: ../../admin_cache.php');
         exit;
     }
 }
@@ -44,9 +32,9 @@ require_once __DIR__ . '/../../includes/api_cache.php';
 
 // Definir diretórios de cache
 $cacheDirs = [
-    'location_data' => __DIR__ . '/../../cache/location_data/',
     'geoapi' => __DIR__ . '/../../cache/geoapi/',
-    'api' => __DIR__ . '/../../cache/api/'
+    'ors' => __DIR__ . '/../../cache/ors/',
+    'nominatim' => __DIR__ . '/../../cache/nominatim/'
 ];
 
 // Função para limpar uma cache específica
@@ -276,6 +264,7 @@ if ($isCli) {
             <div class="actions">
                 <a href="?action=clear&target=all" class="btn btn-danger" onclick="return confirm('Tem a certeza que deseja limpar TODAS as caches?');">Limpar Todas as Caches</a>
                 <a href="?" class="btn">Atualizar</a>
+                <a href="../../admin_cache.php?logout=1" class="btn">Terminar Sessão</a>
             </div>
         </div>
     </body>

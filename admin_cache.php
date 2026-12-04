@@ -5,34 +5,28 @@
  * Esta página fornece acesso à interface de gestão de cache.
  */
 
-// Inicia a sessão se ainda não tiver sido iniciada
+require_once __DIR__ . '/config/api_config.php';
+
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Strict']);
 }
 
-// Verifica se o utilizador já está autenticado
-$isAuthenticated = false;
-if (isset($_SESSION['admin_authenticated']) && $_SESSION['admin_authenticated'] === true) {
-    $isAuthenticated = true;
-}
+$isAuthenticated = !empty($_SESSION['admin_authenticated']);
 
-// Lida com o envio do formulário de autenticação
-if (!$isAuthenticated && isset($_POST['username']) && isset($_POST['password'])) {
-    // Substituir pela sua lógica de autenticação real
-    // Este é um exemplo simples - em produção, usar um método mais seguro
-    if ($_POST['username'] === 'Guilherme' && $_POST['password'] === 'VaiPoCaralho69@@') {
+// Credenciais em config/local_config.php (ADMIN_USER + ADMIN_PASSWORD_HASH); sem elas o login fica desativado
+if (!$isAuthenticated && isset($_POST['username'], $_POST['password'])) {
+    if (ADMIN_USER !== '' && ADMIN_PASSWORD_HASH !== ''
+        && hash_equals(ADMIN_USER, (string) $_POST['username'])
+        && password_verify((string) $_POST['password'], ADMIN_PASSWORD_HASH)) {
+        session_regenerate_id(true);
         $_SESSION['admin_authenticated'] = true;
-        $isAuthenticated = true;
-        
-        // Define um cookie para conveniência (opcional)
-        setcookie('admin_authenticated', 'true', time() + 3600, '/'); // 1 hora
-        
-        // Redireciona para evitar o reenvio do formulário
-        header('Location: ' . $_SERVER['PHP_SELF']);
+        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
         exit;
-    } else {
-        $loginError = 'Nome de utilizador ou palavra-passe inválidos';
     }
+    sleep(1); // trava tentativas em força bruta
+    $loginError = ADMIN_PASSWORD_HASH === ''
+        ? 'Login de administração não configurado (ver config/local_config.example.php)'
+        : 'Nome de utilizador ou palavra-passe inválidos';
 }
 
 // Lida com o logout
@@ -47,12 +41,7 @@ if (isset($_GET['logout']) && $_GET['logout'] === '1') {
         );
     }
     session_destroy();
-    
-    // Limpa o cookie
-    setcookie('admin_authenticated', '', time() - 3600, '/');
-    
-    // Redireciona para a página de autenticação
-    header('Location: ' . $_SERVER['PHP_SELF']);
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
     exit;
 }
 

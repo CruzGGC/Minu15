@@ -1,3 +1,5 @@
 data/geofabrik/*
 logs/*
-config/api_config.js
+cache/*
+!cache/.htaccess
+config/local_config.php

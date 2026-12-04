@@ -16,7 +16,6 @@ class IdealLocationFinder {
     init() {
         this.initMap();
         this.initEventListeners();
-        this.initAutocomplete();
         this.setupPOIControls();
         
         // Mostrar o tutorial após um curto atraso
@@ -195,37 +194,6 @@ class IdealLocationFinder {
         });
     }
 
-    initAutocomplete() {
-        $('#location-input').autocomplete({
-            source: (request, response) => {
-                // Usar Nominatim para geocodificação
-                $.ajax({
-                    url: 'https://nominatim.openstreetmap.org/search',
-                    data: {
-                        q: request.term,
-                        format: 'json',
-                        countrycodes: 'pt',
-                        limit: 5,
-                        addressdetails: 1
-                    },
-                    success: (data) => {
-                        const suggestions = data.map(item => ({
-                            label: item.display_name,
-                            value: item.display_name,
-                            lat: parseFloat(item.lat),
-                            lon: parseFloat(item.lon)
-                        }));
-                        response(suggestions);
-                    }
-                });
-            },
-            select: (event, ui) => {
-                this.setLocation(ui.item.lat, ui.item.lon);
-            },
-            minLength: 3
-        });
-    }
-
     setupPOIControls() {
         // Ativar/desativar seletores de importância com base nas caixas de verificação
         document.querySelectorAll('input[name="poi"]').forEach(checkbox => {
@@ -264,43 +232,7 @@ class IdealLocationFinder {
             })
         }).addTo(this.map);
 
-        // Centrar mapa na localização
-        this.map.setView([lat, lng], 13);
-
-        // Geocodificação inversa para atualizar o input
-        this.reverseGeocode(lat, lng);
-    }
-
-    reverseGeocode(lat, lng) {
-        $.ajax({
-            url: 'https://nominatim.openstreetmap.org/reverse',
-            data: {
-                lat: lat,
-                lon: lng,
-                format: 'json',
-                addressdetails: 1
-            },
-            success: (data) => {
-                if (data && data.display_name) {
-                    document.getElementById('location-input').value = data.display_name;
-                }
-            }
-        });
-    }
-
-    getCurrentLocation() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    this.setLocation(position.coords.latitude, position.coords.longitude);
-                },
-                (error) => {
-                    alert('Erro ao obter localização: ' + error.message);
-                }
-            );
-        } else {
-            alert('Geolocalização não é suportada neste navegador.');
-        }
+        this.map.panTo([lat, lng]);
     }
 
     getSelectedPOIs() {
@@ -359,7 +291,7 @@ class IdealLocationFinder {
             if (response.success) {
                 this.displayResults(response.data);
             } else {
-                throw new Error(response.error || 'Erro na análise');
+                throw new Error(response.message || response.error || 'Erro na análise');
             }
         } catch (error) {
             console.error('Erro na análise:', error);
@@ -397,7 +329,7 @@ class IdealLocationFinder {
                     }
                 },
                 error: (xhr, status, error) => {
-                    reject(new Error(`Erro na comunicação: ${error}`));
+                    reject(new Error(xhr.responseJSON?.message || `Erro na comunicação: ${error || status}`));
                 }
             });
 
@@ -697,14 +629,7 @@ class IdealLocationFinder {
             this.map.removeLayer(this.currentTileLayer);
         }
 
-        // Obter a configuração do fornecedor
-        const tileConfig = MAP_TILE_PROVIDERS[provider] || MAP_TILE_PROVIDERS[DEFAULT_TILE_PROVIDER];
-
-        // Criar e adicionar a nova camada de 'tiles'
-        this.currentTileLayer = L.tileLayer(tileConfig.url, {
-            attribution: tileConfig.attribution,
-            maxZoom: tileConfig.maxZoom
-        }).addTo(this.map);
+        this.currentTileLayer = createTileLayer(provider).addTo(this.map);
 
         // Atualizar a variável selectedTileProvider
         this.selectedTileProvider = provider;
@@ -780,7 +705,7 @@ class IdealLocationFinder {
                             </div>
                             <div>
                                 <strong style="font-weight: 600; color: #2c3e50;">Defina um ponto de referência</strong> 
-                                <p style="margin-top: 5px; color: #555;">Selecione um ponto no mapa ou utilize a barra de pesquisa para definir uma área de referência para sua busca.</p>
+                                <p style="margin-top: 5px; color: #555;">Clique no mapa para definir o ponto de referência da sua busca.</p>
                             </div>
                         </div>
                         

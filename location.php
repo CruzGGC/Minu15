@@ -1,29 +1,14 @@
 <?php
 require_once 'includes/fetch_location_data.php';
 
-// Depurar pedidos de entrada
-error_log("------------ NOVO PEDIDO ------------");
-error_log("Método de pedido: " . $_SERVER['REQUEST_METHOD']);
-error_log("URI do pedido: " . $_SERVER['REQUEST_URI']);
-error_log("Software do servidor: " . $_SERVER['SERVER_SOFTWARE']);
-
-// Depurar dados POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    error_log("Dados POST: " . print_r($_POST, true));
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $fetcher = new LocationFetcher();
-    $response = ['status' => 'error', 'message' => 'Ação ou parâmetros inválidos.'];
-
-    error_log("A processar ação: " . $_POST['action']);
+    $response = ['success' => false, 'message' => 'Ação ou parâmetros inválidos.'];
 
     switch ($_POST['action']) {
         case 'fetchByGps':
             if (isset($_POST['latitude']) && isset($_POST['longitude'])) {
-                error_log("A obter por GPS: " . $_POST['latitude'] . ", " . $_POST['longitude']);
                 $response = $fetcher->fetchByGps($_POST['latitude'], $_POST['longitude']);
-                error_log("Resposta GPS: " . print_r($response, true));
             }
             break;
         case 'fetchByFreguesiaAndMunicipio':
@@ -56,10 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             break;
     }
 
-    error_log("Resposta final a ser enviada: " . json_encode($response));
-    header('Content-Type: application/json');
-    echo json_encode($response);
-    exit;
+    json_response($response);
 }
 
 /**
@@ -98,7 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Ficheiros de Configuração -->
-    <script src="config/api_config.js"></script>
     <script src="config/map_config.js"></script>
     
     <!-- CSS Personalizado -->

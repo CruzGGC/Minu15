@@ -17,22 +17,6 @@ let censusSidebarActive = false;
 let currentCensusYear = 2021; // Padrão para 2021
 let showFreguesias = false; // Rastreia se deve mostrar as freguesias
 
-// Fornecedores de estilo de mapa
-const mapProviders = {
-    osm: {
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contribuidores'
-    },
-    positron: {
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contribuidores &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    },
-    dark_matter: {
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contribuidores &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    }
-};
-
 // Configuração dos Ícones de POI
 const poiIcons = {
     hospitals: { icon: 'hospital', color: '#e74c3c' },
@@ -141,10 +125,7 @@ function setMapStyle(provider) {
     }
     
     // Criar nova camada de 'tiles' com o fornecedor selecionado
-    window.tileLayer = L.tileLayer(mapProviders[provider].url, {
-        attribution: mapProviders[provider].attribution,
-        maxZoom: 19
-    }).addTo(map);
+    window.tileLayer = createTileLayer(provider).addTo(map);
     
     // Atualizar estilo ativo na UI
     document.querySelectorAll('.map-style-option').forEach(function(el) {
@@ -213,7 +194,7 @@ function loadDistritos() {
  * Carrega concelhos para o distrito selecionado
  */
 function loadConcelhos(distrito) {
-    fetch('location.php', {
+    return fetch('location.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -258,7 +239,7 @@ function loadConcelhos(distrito) {
  * Carrega freguesias para o concelho selecionado
  */
 function loadFreguesias(concelho) {
-    fetch('location.php', {
+    return fetch('location.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -374,44 +355,24 @@ function fetchLocationByCoordinates(lat, lng) {
                 
                 // Atualizar dropdowns para corresponder à localização selecionada
                 if (currentLocation.distrito) {
-                    const distritoSelect = document.getElementById('distrito-select');
-                    distritoSelect.value = currentLocation.distrito;
-                    
-                    // Carregar concelhos para este distrito
-                    loadConcelhos(currentLocation.distrito);
-                    
-                    // Esperar que os concelhos carreguem, depois definir o concelho
-                    setTimeout(() => {
-                        if (currentLocation.concelho) {
-                            const concelhoSelect = document.getElementById('concelho-select');
-                            concelhoSelect.value = currentLocation.concelho;
-                            
-                            // Carregar freguesias para este concelho
-                            loadFreguesias(currentLocation.concelho);
-                            
-                            // Esperar que as freguesias carreguem, depois definir a freguesia
-                            setTimeout(() => {
-                                if (currentLocation.freguesia) {
-                                    const freguesiaSelect = document.getElementById('freguesia-select');
-                                    
-                                    // Encontrar a opção com texto correspondente
-                                    const options = Array.from(freguesiaSelect.options);
-                                    const option = options.find(opt => opt.textContent === currentLocation.freguesia);
-                                    
-                                    if (option) {
-                                        freguesiaSelect.value = option.value;
-                                    }
-                                }
-                            }, 1000);
-                        }
-                    }, 1000);
+                    document.getElementById('distrito-select').value = currentLocation.distrito;
+                    const concelho = currentLocation.concelho || currentLocation.municipio;
+                    loadConcelhos(currentLocation.distrito).then(() => {
+                        if (!concelho) return;
+                        document.getElementById('concelho-select').value = concelho;
+                        return loadFreguesias(concelho).then(() => {
+                            const freguesiaSelect = document.getElementById('freguesia-select');
+                            const option = Array.from(freguesiaSelect.options).find(opt => opt.textContent === currentLocation.freguesia);
+                            if (option) freguesiaSelect.value = option.value;
+                        });
+                    });
                 }
-                
-                // Desenhar o limite da localização
-                if (currentLocation.geometry) {
-                    drawLocationBoundary(currentLocation.geometry);
+
+                // Desenhar o limite da freguesia
+                if (currentLocation.geojson) {
+                    drawLocationBoundary(currentLocation.geojson);
                 }
-                
+
                 // Exibir dados de localização
                 displayLocationData(currentLocation);
                 
@@ -715,7 +676,12 @@ function showCensusSidebar(location) {
     
     // Se não houver dados do censo, mostrar mensagem
     if (!census2021 && !census2011) {
-        console.warn('Nenhum dado do censo encontrado para esta localização');
+        // Limpar os valores da localização anterior para não mostrar dados de outro sítio
+        ['population-value', 'average-age-value', 'buildings-value', 'dwellings-value', 'density-value']
+            .forEach(id => { document.getElementById(id).textContent = '-'; });
+        document.getElementById('population-change').style.display = 'none';
+        document.getElementById('gender-chart').innerHTML = '';
+        document.getElementById('census-view-full-data').href = buildFullDataUrl(location);
         const ageContainer = document.getElementById('age-bars');
         if (ageContainer) {
             ageContainer.innerHTML = '<p class="no-data">Não existem dados censitários disponíveis para esta localização.</p>';
@@ -833,42 +799,14 @@ function updateCensusStats(primaryCensus, secondaryCensus) {
     // Verificar área em múltiplos locais possíveis
     let areaHa = null;
     
-    // Depurar campos de área na localização
-    console.log('Dados de localização para cálculo de densidade:', {
-        location: currentLocation
-    });
-    
     // Verificar área em múltiplos locais possíveis
     if (currentLocation) {
-        // Propriedades diretas
-        areaHa = currentLocation.area_ha || currentLocation.areaha || currentLocation.area;
-        
-        // Aninhado em detalhesFreguesia
-        if (!areaHa && currentLocation.detalhesFreguesia) {
-            areaHa = currentLocation.detalhesFreguesia.areaha || 
-                    currentLocation.detalhesFreguesia.area_ha ||
-                    currentLocation.detalhesFreguesia.area;
-        }
-        
-        // Aninhado em detalhesMunicipio
-        if (!areaHa && currentLocation.detalhesMunicipio) {
-            areaHa = currentLocation.detalhesMunicipio.areaha || 
-                    currentLocation.detalhesMunicipio.area_ha ||
-                    currentLocation.detalhesMunicipio.area;
-        }
-        
-        // Tentar analisar se for uma string
-        if (typeof areaHa === 'string') {
-            areaHa = parseFloat(areaHa);
-        }
+        areaHa = getAreaHa(currentLocation);
     }
-    
-    console.log(`Área encontrada: ${areaHa} ha`);
     
     if (population && areaHa) {
         const areaKm2 = areaHa / 100;
         density = Math.round(population / areaKm2);
-        console.log(`Densidade calculada: ${density} de população ${population} e área ${areaHa} ha (${areaKm2} km²)`);
     } else if (population) {
         // Estimativa de densidade de fallback
         density = Math.round(population / 10);
@@ -1696,9 +1634,7 @@ function animateStatUpdate(elementId, censusData) {
         case 'density-value':
             const population = getCensusValue(censusData, ['N_INDIVIDUOS_RESIDENT', 'N_INDIVIDUOS']);
             // Verificar múltiplos nomes de propriedade de área possíveis
-            const areaHa = currentLocation.area_ha || currentLocation.areaha || currentLocation.area || 
-                          (currentLocation.data && currentLocation.data.area_ha) || 
-                          (currentLocation.data && currentLocation.data.areaha);
+            const areaHa = getAreaHa(currentLocation);
             
             if (population && areaHa) {
                 const areaKm2 = areaHa / 100;
@@ -2047,4 +1983,12 @@ function showMapClickAnimation() {
             }, 500);
         }, 1000);
     }, 500);
-} 
+}
+
+// Área em hectares. geojson.properties.Area_T_ha é coerente nos 3 níveis; 'areaha' do município vem em km²
+function getAreaHa(loc) {
+    if (!loc) return null;
+    const v = (loc.geojson && loc.geojson.properties && loc.geojson.properties.Area_T_ha) || loc.area_ha;
+    const n = parseFloat(v);
+    return isFinite(n) && n > 0 ? n : null;
+}

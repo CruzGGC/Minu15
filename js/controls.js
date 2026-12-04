@@ -288,39 +288,9 @@ function handlePoiToggle(type) {
     // Se tivermos uma isócrona ativa e um marcador, atualizar as estatísticas
     // e atualizar POIs sem mostrar o indicador de carregamento
     if (currentIsochroneData && currentMarker) {
-        // Atualizar as estatísticas para refletir os POIs atualmente selecionados
-        updateAreaStats(
-            currentMarker.getLatLng(), 
-            calculateRadiusFromIsochrone(currentIsochroneData),
-            JSON.stringify(currentIsochroneData)
-        );
-        
-        // Recarregar POIs se houver uma isócrona ativa, mas sem mostrar o indicador de carregamento
-        if (isochroneLayer) {
-            fetchPOIs(currentMarker.getLatLng(), false);
-        }
+        // Recarregar POIs e estatísticas para os tipos atualmente selecionados
+        fetchPOIsWithinIsochrone(currentMarker.getLatLng(), currentIsochroneData);
     }
-}
-
-// Função auxiliar para calcular o raio a partir da isócrona para estatísticas
-function calculateRadiusFromIsochrone(isochroneData) {
-    let radiusInMeters;
-    
-    if (isochroneData.features && 
-        isochroneData.features[0] && 
-        isochroneData.features[0].properties && 
-        isochroneData.features[0].properties.area) {
-        // Converter km² para m² para obter um raio equivalente
-        const areaInKm2 = isochroneData.features[0].properties.area;
-        radiusInMeters = Math.sqrt(areaInKm2 * 1000000 / Math.PI);
-    } else {
-        // Alternativa: usar estimativa baseada na velocidade
-        const speedKmPerHour = transportSpeeds[selectedTransportMode];
-        const distanceInKm = (speedKmPerHour * selectedMaxDistance) / 60;
-        radiusInMeters = distanceInKm * 1000;
-    }
-    
-    return radiusInMeters;
 }
 
 // Inicializa o botão de calcular
@@ -409,9 +379,9 @@ function initSearchBox() {
             }
         }).autocomplete("instance")._renderItem = function(ul, item) {
             // Personalizar a aparência de cada item no menu pendente de autocompletar
-            return $("<li>")
-                .append("<div class='autocomplete-item'><i class='fas fa-map-marker-alt'></i> " + item.label + "</div>")
-                .appendTo(ul);
+            const div = $("<div class='autocomplete-item'><i class='fas fa-map-marker-alt'></i> </div>");
+            div.append(document.createTextNode(item.label));
+            return $("<li>").append(div).appendTo(ul);
         };
         
         // Pesquisar quando o botão é clicado
@@ -438,7 +408,7 @@ function performSearch(searchTerm) {
     showLoading();
     
     // Usar Nominatim para geocodificação (serviço de geocodificação do OpenStreetMap)
-    const searchUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchTerm)},Portugal&limit=1`;
+    const searchUrl = `includes/proxy_nominatim.php?limit=1&term=${encodeURIComponent(searchTerm)}`;
     
     fetch(searchUrl)
         .then(response => response.json())

@@ -8,6 +8,9 @@ $locationId = isset($_GET['id']) ? $_GET['id'] : null;
 // Prepara o contentor para os dados
 $locationData = null;
 $error = null;
+// Usadas pelo script dos gráficos mesmo quando não há dados
+$hasBothCensus = false;
+$males = $females = $youngPopulation = $youngAdults = $workingPopulation = $elderlyPopulation = null;
 
 // Procura dados se os parâmetros foram fornecidos
 if ($locationType && $locationId) {
@@ -27,7 +30,7 @@ if ($locationType && $locationId) {
                 if ($municipio) {
                     $result = $fetcher->fetchByFreguesiaAndMunicipio($locationId, $municipio);
                 } else {
-                    $error = "Para visualizar dados de uma freguesia, é necessário especificar o município. <br><br>Exemplo: <code>location_data.php?type=freguesia&id=" . urlencode($locationId) . "&municipio=NOME_DO_MUNICÍPIO</code>";
+                    $error = "Para visualizar dados de uma freguesia, é necessário especificar o município.";
                 }
                 break;
             case 'gps':
@@ -52,6 +55,56 @@ if ($locationType && $locationId) {
     } catch (Exception $e) {
         $error = "Erro ao processar o pedido: " . $e->getMessage();
     }
+}
+
+/**
+ * Os Censos 2011 usam outros nomes/faixas; acrescenta as chaves equivalentes de 2021
+ * para que a página e os gráficos funcionem igual nos dois anos.
+ */
+function normalizeCensus2011($c) {
+    if (!is_array($c) || !isset($c['N_INDIVIDUOS_RESIDENT'])) {
+        return $c;
+    }
+    $sum = function (...$keys) use ($c) {
+        $total = 0;
+        foreach ($keys as $k) {
+            if (!isset($c[$k])) {
+                return null;
+            }
+            $total += (int) $c[$k];
+        }
+        return $total;
+    };
+    $sub = function ($a, $b) {
+        return ($a === null || $b === null) ? null : $a - $b;
+    };
+    $map = [
+        'N_INDIVIDUOS' => $sum('N_INDIVIDUOS_RESIDENT'),
+        'N_INDIVIDUOS_H' => $sum('N_INDIVIDUOS_RESIDENT_H'),
+        'N_INDIVIDUOS_M' => $sum('N_INDIVIDUOS_RESIDENT_M'),
+        // 2011 tem as faixas 10-13 e 14-19; a idade 14 = (14-19) - (15-19)
+        'N_INDIVIDUOS_0_14' => $sub($sum('N_INDIVIDUOS_RESIDENT_0A4', 'N_INDIVIDUOS_RESIDENT_5A9', 'N_INDIVIDUOS_RESIDENT_10A13', 'N_INDIVIDUOS_RESIDENT_14A19'), $sum('N_INDIVIDUOS_RESIDENT_15A19')),
+        'N_INDIVIDUOS_15_24' => $sum('N_INDIVIDUOS_RESIDENT_15A19', 'N_INDIVIDUOS_RESIDENT_20A24'),
+        'N_INDIVIDUOS_25_64' => $sum('N_INDIVIDUOS_RESIDENT_25A64'),
+        'N_INDIVIDUOS_65_OU_MAIS' => $sum('N_INDIVIDUOS_RESIDENT_65'),
+        'N_ALOJAMENTOS_TOTAL' => $sum('N_ALOJAMENTOS'),
+        'N_ALOJAMENTOS_FAM_CLASS_RHABITUAL' => $sum('N_CLASSICOS_RES_HABITUAL'),
+        'N_ALOJAMENTOS_FAM_CLASS_VAGOS_OU_RESID_SECUNDARIA' => $sub($sum('N_ALOJAMENTOS_FAM_CLASSICOS'), $sum('N_CLASSICOS_RES_HABITUAL')),
+        'N_RHABITUAL_PROP_OCUP' => $sum('N_RES_HABITUAL_PROP_OCUP'),
+        'N_RHABITUAL_ARRENDADOS' => $sum('N_RES_HABITUAL_ARREND'),
+        'N_AGREGADOS_DOMESTICOS_PRIVADOS' => $sum('N_FAMILIAS_CLASSICAS'),
+        'N_ADP_1_OU_2_PESSOAS' => $sum('N_FAMILIAS_CLASSICAS_1OU2_PESS'),
+        'N_ADP_3_OU_MAIS_PESSOAS' => $sub($sum('N_FAMILIAS_CLASSICAS'), $sum('N_FAMILIAS_CLASSICAS_1OU2_PESS')),
+        'N_EDIFICIOS_1_OU_2_PISOS' => $sum('N_EDIFICIOS_1OU2_PISOS'),
+        'N_EDIFICIOS_3_OU_MAIS_PISOS' => $sub($sum('N_EDIFICIOS_CLASSICOS'), $sum('N_EDIFICIOS_1OU2_PISOS')),
+        'N_EDIFICIOS_CONSTR_ANTES_1945' => $sum('N_EDIFICIOS_CONSTR_ANTES_1919', 'N_EDIFICIOS_CONSTR_1919A1945'),
+        'N_EDIFICIOS_CONSTR_1946_1980' => $sum('N_EDIFICIOS_CONSTR_1946A1960', 'N_EDIFICIOS_CONSTR_1961A1970', 'N_EDIFICIOS_CONSTR_1971A1980'),
+        'N_EDIFICIOS_CONSTR_1981_2000' => $sum('N_EDIFICIOS_CONSTR_1981A1990', 'N_EDIFICIOS_CONSTR_1991A1995', 'N_EDIFICIOS_CONSTR_1996A2000'),
+        'N_EDIFICIOS_CONSTR_2001_2010' => $sum('N_EDIFICIOS_CONSTR_2001A2005', 'N_EDIFICIOS_CONSTR_2006A2011'),
+    ];
+    return $c + array_filter($map, function ($v) {
+        return $v !== null;
+    });
 }
 
 // Função para formatar os dados demográficos para exibição
@@ -857,7 +910,7 @@ function formatDemographicData($data) {
         <?php elseif ($error): ?>
             <div class="error-message">
                 <h3><i class="fas fa-exclamation-triangle"></i> Erro na Solicitação</h3>
-                <p><?php echo $error; ?></p>
+                <p><?php echo htmlspecialchars($error); ?></p>
                 <?php if (strpos($error, 'freguesia') !== false): ?>
                 <p>Use o formato correto: <code>location_data.php?type=freguesia&id=NOME_DA_FREGUESIA&municipio=NOME_DO_MUNICIPIO</code></p>
                 <p>Voltar para o <a href="location.php">Explorador de Localização</a> para selecionar uma localidade no mapa.</p>
@@ -867,13 +920,13 @@ function formatDemographicData($data) {
             <div class="location-card">
                 <h1 class="location-title">
                     <?php if (isset($locationData['nome'])): ?>
-                        <?php echo $locationData['nome']; ?>
+                        <?php echo htmlspecialchars((string) ($locationData['nome'])); ?>
                     <?php elseif (isset($locationData['distrito'])): ?>
-                        Distrito de <?php echo $locationData['distrito']; ?>
+                        Distrito de <?php echo htmlspecialchars((string) ($locationData['distrito'])); ?>
                     <?php elseif (isset($locationData['municipio']) || isset($locationData['concelho'])): ?>
-                        Município de <?php echo $locationData['municipio'] ?? $locationData['concelho']; ?>
+                        Município de <?php echo htmlspecialchars((string) ($locationData['municipio'] ?? $locationData['concelho'])); ?>
                     <?php elseif (isset($locationData['freguesia'])): ?>
-                        Freguesia de <?php echo $locationData['freguesia']; ?>
+                        Freguesia de <?php echo htmlspecialchars((string) ($locationData['freguesia'])); ?>
                     <?php else: ?>
                         Localização
                     <?php endif; ?>
@@ -883,15 +936,15 @@ function formatDemographicData($data) {
                 <?php if (isset($locationData['freguesia']) || isset($locationData['municipio']) || isset($locationData['concelho']) || isset($locationData['distrito'])): ?>
                     <div class="location-hierarchy">
                         <?php if (isset($locationData['freguesia'])): ?>
-                            <p><strong>Freguesia:</strong> <?php echo $locationData['freguesia']; ?></p>
+                            <p><strong>Freguesia:</strong> <?php echo htmlspecialchars((string) ($locationData['freguesia'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['municipio']) || isset($locationData['concelho'])): ?>
-                            <p><strong>Concelho:</strong> <?php echo $locationData['municipio'] ?? $locationData['concelho']; ?></p>
+                            <p><strong>Concelho:</strong> <?php echo htmlspecialchars((string) ($locationData['municipio'] ?? $locationData['concelho'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['distrito'])): ?>
-                            <p><strong>Distrito:</strong> <?php echo $locationData['distrito']; ?></p>
+                            <p><strong>Distrito:</strong> <?php echo htmlspecialchars((string) ($locationData['distrito'])); ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -908,12 +961,12 @@ function formatDemographicData($data) {
                         $hasBothCensus = $hasCenso2021 && $hasCenso2011;
                         
                         // Dados principais (2021 se disponível, caso contrário 2011)
-                        $censusData = $hasCenso2021 ? $locationData['censos2021'] : $locationData['censos2011'];
+                        $censusData = $hasCenso2021 ? $locationData['censos2021'] : normalizeCensus2011($locationData['censos2011']);
                         $censusYear = $hasCenso2021 ? 2021 : 2011;
                         
                         // Dados para comparação (quando ambos disponíveis)
                         $censusData2021 = $hasCenso2021 ? $locationData['censos2021'] : null;
-                        $censusData2011 = $hasCenso2011 ? $locationData['censos2011'] : null;
+                        $censusData2011 = $hasCenso2011 ? normalizeCensus2011($locationData['censos2011']) : null;
                         
                         // Mostrar toggle de comparação apenas se ambos os censos estiverem disponíveis
                         if ($hasBothCensus): ?>
@@ -938,8 +991,10 @@ function formatDemographicData($data) {
                                      (isset($censusData['N_ALOJAMENTOS']) ? $censusData['N_ALOJAMENTOS'] : null);
                         
                         // Área em hectares e km²
-                        $areaHa = isset($locationData['area_ha']) ? $locationData['area_ha'] : 
-                                  (isset($locationData['areaha']) ? $locationData['areaha'] : null);
+                        // geojson.properties.Area_T_ha é coerente nos 3 níveis; o campo 'areaha' do município vem em km²
+                        $areaHa = $locationData['geojson']['properties']['Area_T_ha']
+                                  ?? $locationData['area_ha'] ?? null;
+                        $areaHa = is_numeric($areaHa) ? (float) $areaHa : null;
                         
                         $areaKm2 = $areaHa ? ($areaHa / 100) : null;
                         
@@ -1556,37 +1611,37 @@ function formatDemographicData($data) {
                         <h2 class="section-title">Dados Administrativos</h2>
                         
                         <?php if (isset($locationData['codigo'])): ?>
-                            <p><strong>Código:</strong> <?php echo $locationData['codigo']; ?></p>
+                            <p><strong>Código:</strong> <?php echo htmlspecialchars((string) ($locationData['codigo'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['nif'])): ?>
-                            <p><strong>NIF:</strong> <?php echo $locationData['nif']; ?></p>
+                            <p><strong>NIF:</strong> <?php echo htmlspecialchars((string) ($locationData['nif'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['rua']) || isset($locationData['localidade']) || isset($locationData['codigopostal'])): ?>
                             <p>
                                 <strong>Morada:</strong> 
-                                <?php echo isset($locationData['rua']) ? $locationData['rua'] . ', ' : ''; ?>
-                                <?php echo isset($locationData['localidade']) ? $locationData['localidade'] . ' ' : ''; ?>
-                                <?php echo isset($locationData['codigopostal']) ? $locationData['codigopostal'] . ' ' : ''; ?>
-                                <?php echo isset($locationData['descrpostal']) ? $locationData['descrpostal'] : ''; ?>
+                                <?php echo isset($locationData['rua']) ? htmlspecialchars((string) $locationData['rua'] . ', ') : ''; ?>
+                                <?php echo isset($locationData['localidade']) ? htmlspecialchars((string) $locationData['localidade'] . ' ') : ''; ?>
+                                <?php echo isset($locationData['codigopostal']) ? htmlspecialchars((string) $locationData['codigopostal'] . ' ') : ''; ?>
+                                <?php echo isset($locationData['descrpostal']) ? htmlspecialchars((string) $locationData['descrpostal']) : ''; ?>
                             </p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['telefone'])): ?>
-                            <p><strong>Telefone:</strong> <?php echo $locationData['telefone']; ?></p>
+                            <p><strong>Telefone:</strong> <?php echo htmlspecialchars((string) ($locationData['telefone'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['fax'])): ?>
-                            <p><strong>Fax:</strong> <?php echo $locationData['fax']; ?></p>
+                            <p><strong>Fax:</strong> <?php echo htmlspecialchars((string) ($locationData['fax'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['email'])): ?>
-                            <p><strong>Email:</strong> <?php echo $locationData['email']; ?></p>
+                            <p><strong>Email:</strong> <?php echo htmlspecialchars((string) ($locationData['email'])); ?></p>
                         <?php endif; ?>
                         
                         <?php if (isset($locationData['sitio'])): ?>
-                            <p><strong>Website:</strong> <a href="<?php echo strpos($locationData['sitio'], 'http') === 0 ? $locationData['sitio'] : 'http://' . $locationData['sitio']; ?>" target="_blank"><?php echo $locationData['sitio']; ?></a></p>
+                            <p><strong>Website:</strong> <a href="<?php echo htmlspecialchars(strpos($locationData['sitio'], 'http') === 0 ? $locationData['sitio'] : 'https://' . $locationData['sitio']); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars((string) ($locationData['sitio'])); ?></a></p>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -2253,9 +2308,10 @@ function formatDemographicData($data) {
                     }
                 };
                 
-                // Format number with thousands separator
+                const areaKm2 = <?php echo $areaKm2 ? json_encode($areaKm2) : 'null'; ?>;
                 const formatNumber = (num) => {
-                    return num.toLocaleString('pt-PT');
+                    // Mesmo formato que o number_format do PHP (ponto como separador de milhares)
+                    return num == null ? '-' : Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
                 };
                 
                 // Update main info items
@@ -2268,6 +2324,8 @@ function formatDemographicData($data) {
                         el.innerHTML = `${formatNumber(data.buildings[year])}`;
                     } else if (infoType.includes('alojamentos')) {
                         el.innerHTML = `${formatNumber(data.dwellings[year])}`;
+                    } else if (infoType.includes('densidade') && areaKm2) {
+                        el.innerHTML = `${formatNumber(data.population[year] / areaKm2)} hab/km²`;
                     }
                     
                     // Update small text showing census year

@@ -13,6 +13,9 @@
     <!-- CSS e JS do Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     
     <!-- Turf.js para análise geoespacial -->
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
@@ -26,7 +29,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Ficheiros de Configuração -->
-    <script src="config/api_config.js"></script>
     <script src="config/map_config.js"></script>
     
     <!-- CSS Personalizado -->
@@ -344,11 +346,11 @@
                         </div>
                         <div class="map-style-option active" data-provider="positron">
                             <div class="map-style-icon"><i class="fas fa-sun"></i></div>
-                            <span>Carto Light</span>
+                            <span>Claro</span>
                         </div>
                         <div class="map-style-option" data-provider="dark_matter">
                             <div class="map-style-icon"><i class="fas fa-moon"></i></div>
-                            <span>Carto Dark</span>
+                            <span>Escuro</span>
                         </div>
                         <div class="map-style-option" data-provider="topo">
                             <div class="map-style-icon"><i class="fas fa-mountain"></i></div>
@@ -368,7 +370,7 @@
                         </div>
                         <div class="map-style-option" data-provider="voyager">
                             <div class="map-style-icon"><i class="fas fa-compass"></i></div>
-                            <span>Voyager</span>
+                            <span>OSM França</span>
                         </div>
                         <div class="map-style-option" data-provider="esri_streets">
                             <div class="map-style-icon"><i class="fas fa-road"></i></div>

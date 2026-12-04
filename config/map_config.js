@@ -12,18 +12,22 @@ const MAP_TILE_PROVIDERS = {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
     },
-    // Carto Positron (tema claro)
+    // Claro (ESRI Light Gray + etiquetas). Os mapas Carto passaram a exigir chave de API.
     positron: {
-        name: 'Carto Light',
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://carto.com/legal">Carto</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        name: 'Claro',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+        maxNativeZoom: 16,
         maxZoom: 19
     },
-    // Carto Dark Matter (tema escuro)
+    // Escuro (ESRI Dark Gray + etiquetas)
     dark_matter: {
-        name: 'Carto Dark',
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://carto.com/legal">Carto</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        name: 'Escuro',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+        maxNativeZoom: 16,
         maxZoom: 19
     },
     // OpenTopoMap (topográfico)
@@ -40,11 +44,11 @@ const MAP_TILE_PROVIDERS = {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
         maxZoom: 19
     },
-    // CartoDB Voyager
+    // OSM France (substitui o Carto Voyager)
     voyager: {
-        name: 'Voyager',
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        name: 'OSM França',
+        url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles &copy; OpenStreetMap France',
         maxZoom: 19
     },
     // ESRI World Street Map
@@ -58,8 +62,10 @@ const MAP_TILE_PROVIDERS = {
     esri_gray: {
         name: 'ESRI Cinza',
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
         attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
-        maxZoom: 16
+        maxNativeZoom: 16,
+        maxZoom: 19
     },
     // NOVO: OpenStreetMap HOT - Estilo humanitário, bom para resposta a desastres (substituindo terrain)
     osm_hot: {
@@ -72,3 +78,14 @@ const MAP_TILE_PROVIDERS = {
 
 // Definir provedor de tiles padrão
 const DEFAULT_TILE_PROVIDER = 'positron';
+
+// Cria a camada do mapa base (com a camada de etiquetas, se o fornecedor tiver uma)
+function createTileLayer(provider) {
+    const cfg = MAP_TILE_PROVIDERS[provider] || MAP_TILE_PROVIDERS[DEFAULT_TILE_PROVIDER];
+    const opts = { attribution: cfg.attribution, maxZoom: cfg.maxZoom, maxNativeZoom: cfg.maxNativeZoom || cfg.maxZoom };
+    const layers = [L.tileLayer(cfg.url, opts)];
+    if (cfg.labels) {
+        layers.push(L.tileLayer(cfg.labels, { maxZoom: opts.maxZoom, maxNativeZoom: opts.maxNativeZoom, pane: 'overlayPane' }));
+    }
+    return L.layerGroup(layers);
+}

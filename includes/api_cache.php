@@ -22,7 +22,7 @@ class ApiCache {
         
         // Garante que o diretório de cache existe
         if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir, 0755, true);
+            @mkdir($this->cacheDir, 0755, true);
         }
         
         // Define a expiração padrão se fornecida
@@ -114,9 +114,12 @@ class ApiCache {
             return false;
         }
         
-        // Write to cache file
-        $result = file_put_contents($cacheFile, $jsonData);
-        return $result !== false;
+        // Escrita atómica: pedidos em paralelo nunca leem um ficheiro meio escrito
+        $tmp = $cacheFile . '.' . getmypid() . '.tmp';
+        if (@file_put_contents($tmp, $jsonData) === false) {
+            return false;
+        }
+        return @rename($tmp, $cacheFile);
     }
     
     /**

@@ -1,105 +1,50 @@
 <?php
 /**
- * Proxy da API Nominatim
- * Lida com pedidos para a API de geocodificação Nominatim para evitar problemas de CORS
- * Usado para a funcionalidade de autocompletar
+ * Proxy Nominatim para pesquisa de locais em Portugal (autocompletar).
+ * GET: term. Resposta: array no formato do jQuery UI Autocomplete (vazio em caso de erro).
  */
 
-// Impede qualquer saída antes da resposta JSON
-error_reporting(0);
-ini_set('display_errors', 0);
+require_once __DIR__ . '/common.php';
 
-// Define os cabeçalhos para a resposta JSON
-header('Content-Type: application/json');
-
-// Adiciona um atraso para evitar sobrecarregar a API Nominatim
-usleep(300000); // Atraso de 300ms
-
-// Obtém o termo de pesquisa do pedido
-$searchTerm = isset($_GET['term']) ? $_GET['term'] : null;
-
-// Verifica se o termo de pesquisa foi fornecido
-if (empty($searchTerm)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Parâmetro obrigatório em falta: term'
-    ]);
-    exit;
+$term = trim((string) ($_GET['term'] ?? ''));
+$limit = max(1, min(10, (int) ($_GET['limit'] ?? 10)));
+if (mb_strlen($term) < 2 || mb_strlen($term) > 200) {
+    json_response([]);
 }
 
-// Garante que o termo de pesquisa se foca em Portugal e está devidamente codificado
-$encodedSearchTerm = urlencode($searchTerm . ', Portugal');
+$cache = new ApiCache(__DIR__ . '/../cache/nominatim/', 2592000);
+$key = $cache->generateCacheKey('search_' . mb_strtolower($term) . "_$limit");
+if ($cache->hasValidCache($key)) {
+    json_response($cache->get($key));
+}
 
-// Constrói o URL para o pedido da API Nominatim
-$url = "https://nominatim.openstreetmap.org/search?format=json&q={$encodedSearchTerm}&limit=10&countrycodes=pt";
-
-// Inicializa a sessão cURL
-$ch = curl_init($url);
-
-// Define as opções cURL
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Accept: application/json',
-    'User-Agent: Minu15/1.0' // Identifica a tua aplicação de acordo com a política de utilização do Nominatim
+$url = 'https://nominatim.openstreetmap.org/search?' . http_build_query([
+    'format' => 'json',
+    'q' => $term,
+    'limit' => $limit,
+    'countrycodes' => 'pt',
+    'accept-language' => 'pt',
 ]);
-
-// Executa o pedido
-$response = curl_exec($ch);
-$statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-// Verifica erros cURL
-if ($response === false) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Falha ao conectar ao servidor da API Nominatim: ' . curl_error($ch)
-    ]);
-    curl_close($ch);
-    exit;
+$res = http_request($url, ['Accept: application/json'], null, 10);
+$places = $res['status'] === 200 ? json_decode($res['body'], true) : null;
+if (!is_array($places)) {
+    error_log('Minu15: Nominatim falhou: HTTP ' . $res['status'] . ' ' . ($res['error'] ?? ''));
+    json_response([]);
 }
 
-// Fecha a sessão cURL
-curl_close($ch);
-
-// Verifica se obtivemos uma resposta válida
-if ($statusCode != 200) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'O pedido à API falhou com o código de estado: ' . $statusCode
-    ]);
-    exit;
-}
-
-// Descodifica a resposta JSON
-$results = json_decode($response, true);
-
-// Verifica se a descodificação JSON falhou
-if (json_last_error() !== JSON_ERROR_NONE) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'JSON inválido na resposta da API: ' . json_last_error_msg()
-    ]);
-    exit;
-}
-
-// Formata os resultados para o Autocomplete do jQuery UI
-$formattedResults = [];
-foreach ($results as $place) {
-    // Ignora resultados sem nome de exibição ou coordenadas
-    if (empty($place['display_name']) || !isset($place['lat']) || !isset($place['lon'])) {
+$results = [];
+foreach ($places as $place) {
+    if (empty($place['display_name']) || !isset($place['lat'], $place['lon'])) {
         continue;
     }
-    
-    // Formata os resultados para o Autocomplete do jQuery UI
-    $formattedResults[] = [
+    $results[] = [
         'label' => $place['display_name'],
         'value' => $place['display_name'],
-        'lat' => $place['lat'],
-        'lon' => $place['lon'],
-        'type' => isset($place['type']) ? $place['type'] : '',
-        'osm_id' => isset($place['osm_id']) ? $place['osm_id'] : 0
+        'lat' => (float) $place['lat'],
+        'lon' => (float) $place['lon'],
+        'type' => $place['type'] ?? '',
+        'osm_id' => $place['osm_id'] ?? 0,
     ];
 }
-
-// Retorna os resultados formatados
-echo json_encode($formattedResults);
-?> 
+$cache->set($key, $results);
+json_response($results);

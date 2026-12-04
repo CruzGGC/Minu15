@@ -1,353 +1,133 @@
 <?php
 /**
- * Endpoint de Análise de Localização Ideal
- * Realiza análise baseada em grelha para encontrar localizações ótimas com base nos requisitos de POI
+ * Localizador Ideal: análise em grelha (~20 km à volta do ponto) que pontua cada célula
+ * pela distância ao POI mais próximo de cada tipo pedido, ponderada pela importância.
+ *
+ * POST (JSON): location {lat,lng}, pois [{type, importance}], transport_mode, max_time,
+ *              grid_resolution, top_locations
  */
 
-// Impede qualquer saída antes da resposta JSON
-error_reporting(0);
-ini_set('display_errors', 0);
+require_once __DIR__ . '/common.php';
+require_once __DIR__ . '/../config/db_config.php';
 
-// Inclui a configuração da base de dados
-require_once '../config/db_config.php';
-
-// Define os cabeçalhos para a resposta JSON
-header('Content-Type: application/json');
-
-// Verifica o método do pedido
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Apenas o método POST é permitido'
-    ]);
-    exit;
+    json_error('Apenas o método POST é permitido', 405);
 }
 
-// Obtém a entrada JSON
 $input = json_decode(file_get_contents('php://input'), true);
-
-if (!$input) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Entrada JSON inválida'
-    ]);
-    exit;
+if (!is_array($input) || !is_array($input['location'] ?? null) || !is_array($input['pois'] ?? null)) {
+    json_error('Localização e POIs são obrigatórios');
 }
 
-// Valida os parâmetros obrigatórios
-if (!isset($input['location']) || !isset($input['pois']) || empty($input['pois'])) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Localização e POIs são obrigatórios'
-    ]);
-    exit;
+[$lat, $lng] = require_lat_lng($input['location']);
+
+$required = [];
+foreach ($input['pois'] as $poi) {
+    $type = $poi['type'] ?? null;
+    if (is_string($type) && isset(poi_types()[$type])) {
+        $required[$type] = max(1, min(5, (int) ($poi['importance'] ?? 1)));
+    }
+}
+if (!$required) {
+    json_error('Nenhum tipo de POI válido selecionado');
 }
 
-$location = $input['location'];
-$pois = $input['pois'];
-$transportMode = $input['transport_mode'] ?? 'foot-walking';
-$maxTime = $input['max_time'] ?? 15;
-$gridResolution = $input['grid_resolution'] ?? 75;
-$topLocations = $input['top_locations'] ?? 5;
+$speeds = ['foot-walking' => 80, 'cycling-regular' => 250, 'driving-car' => 500]; // metros/minuto
+$mode = isset($speeds[$input['transport_mode'] ?? '']) ? $input['transport_mode'] : 'foot-walking';
+$maxTime = max(1, min(60, (int) ($input['max_time'] ?? 15)));
+$gridResolution = max(10, min(150, (int) ($input['grid_resolution'] ?? 75)));
+$topCount = max(1, min(20, (int) ($input['top_locations'] ?? 5)));
+$maxDistance = $speeds[$mode] * $maxTime;
+
+$radiusDeg = 0.18; // ~20 km
+$bounds = [$lat - $radiusDeg, $lat + $radiusDeg, $lng - $radiusDeg, $lng + $radiusDeg];
 
 try {
-    // Calculate analysis bounds (approximately 20km radius for analysis area)
-    $analysisRadius = 0.18; // degrees (approximately 20km)
-    $bounds = [
-        'min_lat' => $location['lat'] - $analysisRadius,
-        'max_lat' => $location['lat'] + $analysisRadius,
-        'min_lng' => $location['lng'] - $analysisRadius,
-        'max_lng' => $location['lng'] + $analysisRadius
-    ];
-    
-    // Calculate max distance based on transport mode and time
-    $maxDistanceMeters = getMaxDistanceForMode($transportMode, $maxTime);
-    
-    // Get database connection
     $conn = getDbConnection();
-    
-    // Perform grid-based analysis
-    $analysisResult = performGridAnalysis($conn, $location, $pois, $bounds, $gridResolution, $maxDistanceMeters);
-    
-    // Find top locations
-    $topLocationsList = findTopLocations($analysisResult['grid_scores'], $topLocations, $pois);
-    
-    // Prepare response
-    $response = [
-        'success' => true,
-        'data' => [
-            'heatmap' => $analysisResult['heatmap_data'],
-            'top_locations' => $topLocationsList,
-            'analysis_info' => [
-                'grid_resolution' => $gridResolution,
-                'max_distance_meters' => $maxDistanceMeters,
-                'poi_count' => count($pois),
-                'total_grid_points' => $gridResolution * $gridResolution
-            ]
-        ]
-    ];
-    
-    echo json_encode($response);
-    
+    // Uma consulta para todos os tipos; o filtro && usa o índice espacial
+    $areaSql = 'ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857)';
+    $result = executeQuery($conn, poi_union_sql(array_keys($required), $areaSql),
+        [$bounds[2], $bounds[0], $bounds[3], $bounds[1]]);
 } catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error' => $e->getMessage()
-    ]);
+    json_error($e->getMessage(), 503);
 }
 
-function getMaxDistanceForMode($mode, $timeMinutes) {
-    // Estimativas de velocidade em metros por minuto
-    $speeds = [
-        'foot-walking' => 80,    // ~5 km/h
-        'cycling-regular' => 250, // ~15 km/h
-        'driving-car' => 500     // ~30 km/h na cidade
-    ];
-    
-    $speed = $speeds[$mode] ?? $speeds['foot-walking'];
-    return $speed * $timeMinutes;
+// Índice espacial simples: células de ~maxDistance; cada ponto só compara com as 9 células vizinhas
+$cellLat = $maxDistance / 111320;
+$cellLng = $maxDistance / (111320 * cos(deg2rad($lat)));
+$buckets = array_fill_keys(array_keys($required), []);
+while ($row = pg_fetch_assoc($result)) {
+    $pLat = (float) $row['lat'];
+    $pLng = (float) $row['lng'];
+    $buckets[$row['type']][(int) floor($pLat / $cellLat) . ':' . (int) floor($pLng / $cellLng)][] = [$pLat, $pLng];
 }
 
-function performGridAnalysis($conn, $centerLocation, $requiredPOIs, $bounds, $gridResolution, $maxDistance) {
-    $gridScores = [];
-    $heatmapData = [];
-    
-    // Calcula o tamanho do passo da grelha
-    $latStep = ($bounds['max_lat'] - $bounds['min_lat']) / $gridResolution;
-    $lngStep = ($bounds['max_lng'] - $bounds['min_lng']) / $gridResolution;
-    
-    // Obtém os dados de POI para cada tipo
-    $poiData = [];
-    foreach ($requiredPOIs as $poi) {
-        $poiData[$poi['type']] = getPOIData($conn, $poi['type'], $bounds);
-    }
-    
-    // Analisa cada ponto da grelha
-    for ($i = 0; $i < $gridResolution; $i++) {
-        for ($j = 0; $j < $gridResolution; $j++) {
-            $lat = $bounds['min_lat'] + ($i * $latStep);
-            $lng = $bounds['min_lng'] + ($j * $lngStep);
-            
-            $gridPoint = ['lat' => $lat, 'lng' => $lng];
-            $score = calculateLocationScore($gridPoint, $requiredPOIs, $poiData, $maxDistance);
-            
-            $gridScores[] = [
-                'lat' => $lat,
-                'lng' => $lng,
-                'score' => $score['total'],
-                'poi_scores' => $score['details']
-            ];
-            
-            // Adiciona ao mapa de calor se a pontuação > 0
-            if ($score['total'] > 0) {
-                $heatmapData[] = [$lat, $lng, $score['total'] / 100.0]; // Normaliza para 0-1
+function haversine($lat1, $lng1, $lat2, $lng2) {
+    $dLat = deg2rad($lat2 - $lat1);
+    $dLng = deg2rad($lng2 - $lng1);
+    $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+    return 6371000 * 2 * atan2(sqrt($a), sqrt(1 - $a));
+}
+
+function nearest_within(array $grid, $lat, $lng, $cellLat, $cellLng, $maxDistance) {
+    $ci = (int) floor($lat / $cellLat);
+    $cj = (int) floor($lng / $cellLng);
+    $best = null;
+    for ($di = -1; $di <= 1; $di++) {
+        for ($dj = -1; $dj <= 1; $dj++) {
+            foreach ($grid[($ci + $di) . ':' . ($cj + $dj)] ?? [] as [$pLat, $pLng]) {
+                $d = haversine($lat, $lng, $pLat, $pLng);
+                if ($d <= $maxDistance && ($best === null || $d < $best)) {
+                    $best = $d;
+                }
             }
         }
     }
-    
-    return [
-        'grid_scores' => $gridScores,
-        'heatmap_data' => $heatmapData
-    ];
+    return $best;
 }
 
-function getPOIData($conn, $poiType, $bounds) {
-    // Mapeia tipos de POI para tags OSM (sincronizado com fetch_pois.php)
-    $osmTagMapping = [
-        // === Saúde ===
-        'hospitals' => "amenity = 'hospital'",
-        'health_centers' => "amenity IN ('clinic', 'doctors')",
-        'pharmacies' => "amenity = 'pharmacy'",
-        'dentists' => "amenity = 'dentist'",
-        
-        // === Educação ===
-        'schools' => "amenity = 'school'",
-        'universities' => "amenity = 'university'",
-        'kindergartens' => "amenity = 'kindergarten'",
-        'libraries' => "amenity = 'library'",
-        
-        // === Comércio e Serviços ===
-        'supermarkets' => "shop = 'supermarket' OR shop = 'convenience' OR shop = 'grocery'",
-        'malls' => "shop = 'mall' OR amenity = 'marketplace'",
-        'restaurants' => "amenity IN ('restaurant', 'cafe', 'bar', 'fast_food')",
-        'atms' => "amenity = 'atm' OR amenity = 'bank'",
-        
-        // === Segurança ===
-        'police_stations' => "amenity = 'police'",
-        'fire_stations' => "amenity = 'fire_station'",
-        'civil_protection' => "office = 'government' OR amenity = 'rescue_station' OR amenity = 'ambulance_station' OR amenity = 'emergency_service'",
-        
-        // === Administração Pública ===
-        'parish_councils' => "office = 'government' AND admin_level = '9'",
-        'city_halls' => "office = 'government' AND admin_level = '8'",
-        'post_offices' => "amenity = 'post_office'",
-        
-        // === Cultura e Lazer ===
-        'museums' => "tourism = 'museum' OR amenity = 'arts_centre'",
-        'theaters' => "amenity = 'theatre'",
-        'sports' => "leisure IN ('sports_centre', 'stadium', 'pitch', 'swimming_pool', 'fitness_centre', 'fitness_station')",
-        'parks' => "leisure IN ('park', 'garden', 'playground')",
-        
-        // === Suporte legado para tipos de POI antigos ===
-        'hospital' => "amenity = 'hospital'",
-        'clinic' => "amenity IN ('clinic', 'doctors')",
-        'pharmacy' => "amenity = 'pharmacy'",
-        'school' => "amenity = 'school'",
-        'university' => "amenity = 'university'",
-        'kindergarten' => "amenity = 'kindergarten'",
-        'supermarket' => "shop = 'supermarket'",
-        'restaurant' => "amenity = 'restaurant'",
-        'bank' => "amenity = 'bank'",
-        'shopping_mall' => "shop = 'mall'",
-        'bus_stop' => "highway = 'bus_stop'",
-        'subway_station' => "railway = 'station'",
-        'post_office' => "amenity = 'post_office'",
-        'fuel' => "amenity = 'fuel'"
-    ];
-    
-    $condition = $osmTagMapping[$poiType] ?? "amenity = '$poiType'";
-    
-    try {
-        $sql = "
-            SELECT ST_Y(ST_Transform(way, 4326)) as lat, ST_X(ST_Transform(way, 4326)) as lng, name
-            FROM planet_osm_point 
-            WHERE $condition
-            AND ST_Y(ST_Transform(way, 4326)) BETWEEN $1 AND $2
-            AND ST_X(ST_Transform(way, 4326)) BETWEEN $3 AND $4
-            AND way IS NOT NULL
-            UNION ALL
-            SELECT ST_Y(ST_Transform(ST_Centroid(way), 4326)) as lat, ST_X(ST_Transform(ST_Centroid(way), 4326)) as lng, name
-            FROM planet_osm_polygon 
-            WHERE $condition
-            AND ST_Y(ST_Transform(ST_Centroid(way), 4326)) BETWEEN $1 AND $2
-            AND ST_X(ST_Transform(ST_Centroid(way), 4326)) BETWEEN $3 AND $4
-            AND way IS NOT NULL
-        ";
-        
-        $result = pg_query_params($conn, $sql, [
-            $bounds['min_lat'],
-            $bounds['max_lat'], 
-            $bounds['min_lng'],
-            $bounds['max_lng']
-        ]);
-        
-        if (!$result) {
-            error_log("Error fetching POI data for $poiType: " . pg_last_error($conn));
-            return [];
+$maxTotal = array_sum($required) * 25;
+$latStep = 2 * $radiusDeg / $gridResolution;
+$lngStep = 2 * $radiusDeg / $gridResolution;
+$heatmap = [];
+$scored = [];
+
+for ($i = 0; $i < $gridResolution; $i++) {
+    for ($j = 0; $j < $gridResolution; $j++) {
+        $pLat = $bounds[0] + $i * $latStep;
+        $pLng = $bounds[2] + $j * $lngStep;
+        $total = 0;
+        $details = [];
+        foreach ($required as $type => $importance) {
+            $maxScore = $importance * 25;
+            $d = nearest_within($buckets[$type], $pLat, $pLng, $cellLat, $cellLng, $maxDistance);
+            // Decaimento linear: mais perto = mais pontos
+            $score = $d === null ? 0 : (($maxDistance - $d) / $maxDistance) * $maxScore;
+            $total += $score;
+            $details[] = ['type' => $type, 'score' => $score, 'max_score' => $maxScore, 'nearest_distance' => $d];
         }
-        
-        $pois = [];
-        while ($row = pg_fetch_assoc($result)) {
-            $pois[] = [
-                'lat' => floatval($row['lat']),
-                'lng' => floatval($row['lng']),
-                'name' => $row['name'] ?? ''
-            ];
+        $normalized = $total / $maxTotal * 100;
+        if ($normalized > 0) {
+            $heatmap[] = [$pLat, $pLng, $normalized / 100];
+            $scored[] = ['lat' => $pLat, 'lng' => $pLng, 'total_score' => $normalized, 'poi_scores' => $details];
         }
-        
-        return $pois;
-        
-    } catch (Exception $e) {
-        error_log("Erro ao obter dados de POI para $poiType: " . $e->getMessage());
-        return [];
     }
 }
 
-function calculateLocationScore($location, $requiredPOIs, $poiData, $maxDistance) {
-    $totalScore = 0;
-    $maxTotalScore = 0;
-    $poiScores = [];
-    
-    foreach ($requiredPOIs as $poi) {
-        $poiType = $poi['type'];
-        $importance = $poi['importance'];
-        $maxPOIScore = $importance * 25; // Max 25 points per importance level
-        $maxTotalScore += $maxPOIScore;
-        
-        $pois = $poiData[$poiType] ?? [];
-        $nearestDistance = findNearestDistance($location, $pois);
-        
-        // Calcula a pontuação de acessibilidade (0-25 pontos com base na importância)
-        $accessibilityScore = 0;
-        if ($nearestDistance !== null && $nearestDistance <= $maxDistance) {
-            // Decaimento linear: mais perto = melhor pontuação
-            $distanceRatio = max(0, ($maxDistance - $nearestDistance) / $maxDistance);
-            $accessibilityScore = $distanceRatio * $maxPOIScore;
-        }
-        
-        $totalScore += $accessibilityScore;
-        $poiScores[] = [
-            'type' => $poiType,
-            'score' => $accessibilityScore,
-            'max_score' => $maxPOIScore,
-            'nearest_distance' => $nearestDistance
-        ];
-    }
-    
-    // Normaliza para uma escala de 0-100
-    $normalizedScore = $maxTotalScore > 0 ? ($totalScore / $maxTotalScore) * 100 : 0;
-    
-    return [
-        'total' => $normalizedScore,
-        'details' => $poiScores
-    ];
-}
+usort($scored, function ($a, $b) {
+    return $b['total_score'] <=> $a['total_score'];
+});
 
-function findNearestDistance($location, $pois) {
-    if (empty($pois)) {
-        return null;
-    }
-    
-    $minDistance = PHP_FLOAT_MAX;
-    
-    foreach ($pois as $poi) {
-        $distance = haversineDistance(
-            $location['lat'], $location['lng'],
-            $poi['lat'], $poi['lng']
-        );
-        $minDistance = min($minDistance, $distance);
-    }
-    
-    return $minDistance === PHP_FLOAT_MAX ? null : $minDistance;
-}
-
-function haversineDistance($lat1, $lng1, $lat2, $lng2) {
-    $earthRadius = 6371000; // meters
-    
-    $dLat = deg2rad($lat2 - $lat1);
-    $dLng = deg2rad($lng2 - $lng1);
-    
-    $a = sin($dLat/2) * sin($dLat/2) +
-         cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-         sin($dLng/2) * sin($dLng/2);
-    
-    $c = 2 * atan2(sqrt($a), sqrt(1-$a));
-    
-    return $earthRadius * $c;
-}
-
-function findTopLocations($gridScores, $topCount, $requiredPOIs) {
-    // Ordena por pontuação decrescente
-    usort($gridScores, function($a, $b) {
-        return $b['score'] <=> $a['score'];
-    });
-    
-    // Filtra pontuações zero e obtém as principais localizações
-    $validScores = array_filter($gridScores, function($point) {
-        return $point['score'] > 0;
-    });
-    
-    $topLocations = array_slice($validScores, 0, $topCount);
-    
-    // Formata para o frontend
-    return array_map(function($location) {
-        return [
-            'lat' => $location['lat'],
-            'lng' => $location['lng'],
-            'total_score' => $location['score'],
-            'poi_scores' => $location['poi_scores']
-        ];
-    }, $topLocations);
-}
-?>
+json_response([
+    'success' => true,
+    'data' => [
+        'heatmap' => $heatmap,
+        'top_locations' => array_slice($scored, 0, $topCount),
+        'analysis_info' => [
+            'grid_resolution' => $gridResolution,
+            'max_distance_meters' => $maxDistance,
+            'poi_count' => count($required),
+            'total_grid_points' => $gridResolution * $gridResolution,
+        ],
+    ],
+]);

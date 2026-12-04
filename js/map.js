@@ -225,7 +225,8 @@ function initMap() {
     
     // Inicializar grupos de camadas de POI vazios
     Object.keys(poiTypes).forEach(type => {
-        poiLayers[type] = L.layerGroup().addTo(map);
+        // Agrupar marcadores: com centenas de POIs, marcadores soltos tornam o mapa ilegível e lento
+        poiLayers[type] = L.markerClusterGroup({ chunkedLoading: true, disableClusteringAtZoom: 18, maxClusterRadius: 50 }).addTo(map);
         // Inicializar a propriedade loaded
         poiLayers[type].loaded = true;
     });
@@ -244,14 +245,7 @@ function updateMapTiles(provider) {
         map.removeLayer(currentTileLayer);
     }
     
-    // Obter a configuração do provedor
-    const tileConfig = MAP_TILE_PROVIDERS[provider] || MAP_TILE_PROVIDERS[DEFAULT_TILE_PROVIDER];
-    
-    // Criar e adicionar a nova camada de mapa
-    currentTileLayer = L.tileLayer(tileConfig.url, {
-        attribution: tileConfig.attribution,
-        maxZoom: tileConfig.maxZoom
-    }).addTo(map);
+    currentTileLayer = createTileLayer(provider).addTo(map);
     
     // Update the selectedTileProvider variable
     selectedTileProvider = provider;
@@ -454,11 +448,8 @@ function displayIsochrone(data, latlng) {
             radius = distanceInKm * 1000; // Converter para metros
         }
         
-        // Mostrar o painel de estatísticas
+        // Mostrar o painel de estatísticas (os dados chegam via fetchPOIsWithinIsochrone)
         showStatisticsPanel();
-        
-        // Atualizar estatísticas de área com os dados da isócrona
-        updateAreaStats(latlng, radius, data);
         
         // Não é necessário chamar fetchPOIs aqui, já que fetchPOIsWithinIsochrone é chamado em generateIsochrone
         
@@ -489,97 +480,18 @@ function showPOIsInArea(data) {
     }
 }
 
-// Buscar POIs dentro da isócrona
+// Buscar POIs dentro da isócrona (um único pedido para todos os tipos) e as estatísticas
 function fetchPOIsWithinIsochrone(latlng, isochroneData) {
-    // Limpar camadas de POI existentes
-    Object.keys(poiTypes).forEach(type => {
-        poiLayers[type].clearLayers();
-        // Resetar o estado de carregamento
-        poiLayers[type].loaded = false;
-    });
-    
-    // Mostrar indicador de carregamento de POIs
-    showPOILoading();
-    
-    // Extrair área da isócrona se disponível
     let radiusInMeters;
-    if (isochroneData.features && 
-        isochroneData.features[0] && 
-        isochroneData.features[0].properties && 
-        isochroneData.features[0].properties.area) {
-        // Converter km² para m² para manter consistência com o resto do código
-        const areaInKm2 = isochroneData.features[0].properties.area;
-        radiusInMeters = Math.sqrt(areaInKm2 * 1000000 / Math.PI);
+    const area = isochroneData.features?.[0]?.properties?.area;
+    if (area) {
+        radiusInMeters = Math.sqrt(area * 1000000 / Math.PI);
     } else {
-        // Fallback: usar estimativa baseada na velocidade
-        const speedKmPerHour = transportSpeeds[selectedTransportMode];
-        const distanceInKm = (speedKmPerHour * selectedMaxDistance) / 60;
-        radiusInMeters = distanceInKm * 1000;
+        radiusInMeters = (transportSpeeds[selectedTransportMode] * selectedMaxDistance / 60) * 1000;
     }
-    
-    // Serializar o GeoJSON da isócrona para enviar ao servidor
     const isochroneGeoJSON = JSON.stringify(isochroneData);
-    
-    // Contagem de POIs ativos para controlar quando todos foram processados
-    let activePOICount = 0;
-    Object.keys(poiTypes).forEach(type => {
-        const checkbox = document.getElementById(`poi-${type}`);
-        if (checkbox && checkbox.checked) {
-            activePOICount++;
-        }
-    });
-    
-    // Se não houver POIs ativos, esconder o indicador imediatamente
-    if (activePOICount === 0) {
-        hidePOILoading();
-        return;
-    }
-    
-    // Array de promessas para controlar todas as requisições de POIs
-    const poiPromises = [];
-    
-    // Buscar tipos de POI habilitados
-    Object.keys(poiTypes).forEach(type => {
-        const checkbox = document.getElementById(`poi-${type}`);
-        if (checkbox && checkbox.checked) {
-            // Adicionar promessa da requisição ao array
-            const promise = fetchPOIsByType(type, latlng, radiusInMeters, isochroneGeoJSON)
-                .catch(error => {
-                    console.error(`Erro ao buscar POIs do tipo ${type}:`, error);
-                    
-                    // Marcar esta camada como carregada mesmo em caso de erro
-                    poiLayers[type].loaded = true;
-                    
-                    // Verificar se todos os POIs foram carregados
-                    checkAllPOIsLoaded();
-                    
-                    return { success: false, type: type, error: error.message };
-                });
-            poiPromises.push(promise);
-        }
-    });
-    
-    // Quando todas as requisições terminarem, verificar se ainda há POIs carregando
-    Promise.all(poiPromises)
-        .then(() => {
-            // O indicador será ocultado por checkAllPOIsLoaded
-            // depois que todos os POIs forem adicionados ao mapa
-            checkAllPOIsLoaded();
-        })
-        .catch(error => {
-            console.error("Erro ao buscar POIs:", error);
-            // Verificar se todos os POIs estão carregados
-            checkAllPOIsLoaded();
-        });
-    
-    // Atualizar estatísticas usando o polígono da isócrona
-    try {
-        updateAreaStats(latlng, radiusInMeters, isochroneGeoJSON);
-    } catch (error) {
-        console.error("Erro ao atualizar estatísticas de área:", error);
-        // Continuar com o fluxo da aplicação mesmo que as estatísticas falhem
-        displayAreaStats(null, latlng);
-    }
+    loadPOIs(latlng, radiusInMeters, isochroneGeoJSON);
+    updateAreaStats(latlng, radiusInMeters, isochroneGeoJSON);
 }
 
 // Método de fallback usando buffer circular com Turf.js
@@ -610,16 +522,8 @@ function useCircleBufferFallback(latlng) {
     // Ajustar o mapa à isócrona
     map.fitBounds(isochroneLayer.getBounds());
     
-    try {
-        // Atualizar painel de estatísticas - envolvido em try/catch para evitar que erros quebrem a funcionalidade do mapa
-        updateAreaStats(latlng, distanceInMeters, buffered);
-    } catch (statsError) {
-        console.error('Erro ao atualizar estatísticas de área no modo fallback:', statsError);
-        // Continuar com o fluxo da aplicação mesmo que as estatísticas falhem
-        displayAreaStats(null, latlng);
-        showStatisticsPanel();
-    }
-    
+    showStatisticsPanel();
+
     // Armazenar os dados da isócrona circular para uso posterior
     currentIsochroneData = buffered;
     
@@ -649,186 +553,103 @@ function getIsochroneDashArray() {
     return dashArrays[selectedTransportMode];
 }
 
-// Buscar POIs da base de dados
+// Buscar POIs da base de dados num raio (quando não há isócrona)
 function fetchPOIs(latlng, showLoadingIndicator = true) {
-    // Limpar camadas de POI existentes
-    Object.keys(poiTypes).forEach(type => {
-        poiLayers[type].clearLayers();
-        // Resetar o estado de carregamento
-        poiLayers[type].loaded = false;
-    });
-    
-    // Mostrar indicador de carregamento de POIs se solicitado
-    if (showLoadingIndicator) {
-        showPOILoading();
-    }
-    
-    // Calcular raio de busca com base no modo de transporte e tempo máximo
-    const speedKmPerHour = transportSpeeds[selectedTransportMode];
-    const distanceInKm = (speedKmPerHour * selectedMaxDistance) / 60;
-    const radiusInMeters = distanceInKm * 1000;
-    
-    // Contagem de POIs ativos para controlar quando todos foram processados
-    let activePOICount = 0;
-    Object.keys(poiTypes).forEach(type => {
-        const checkbox = document.getElementById(`poi-${type}`);
-        if (checkbox && checkbox.checked) {
-            activePOICount++;
-        }
-    });
-    
-    // Se não houver POIs ativos, esconder o indicador imediatamente
-    if (activePOICount === 0) {
-        if (showLoadingIndicator) {
-            hidePOILoading();
-        }
-        return;
-    }
-    
-    // Array de promessas para controlar todas as requisições de POIs
-    const poiPromises = [];
-    
-    // Buscar tipos de POI habilitados
-    Object.keys(poiTypes).forEach(type => {
-        const checkbox = document.getElementById(`poi-${type}`);
-        if (checkbox && checkbox.checked) {
-            // Adicionar promessa da requisição ao array
-            const promise = fetchPOIsByType(type, latlng, radiusInMeters)
-                .catch(error => {
-                    console.error(`Erro ao buscar POIs do tipo ${type}:`, error);
-                    
-                    // Marcar esta camada como carregada mesmo em caso de erro
-                    poiLayers[type].loaded = true;
-                    
-                    // Verificar se todos os POIs foram carregados
-                    if (showLoadingIndicator) {
-                        checkAllPOIsLoaded();
-                    }
-                    
-                    return { success: false, type: type, error: error.message };
-                });
-            poiPromises.push(promise);
-        }
-    });
-    
-    // Quando todas as requisições terminarem, verificar se ainda há POIs carregando
-    Promise.all(poiPromises)
-        .then(() => {
-            // O indicador será ocultado por checkAllPOIsLoaded
-            // depois que todos os POIs forem adicionados ao mapa
-            if (showLoadingIndicator) {
-                checkAllPOIsLoaded();
-            }
-        })
-        .catch(error => {
-            console.error("Erro ao buscar POIs:", error);
-            // Verificar se todos os POIs estão carregados
-            if (showLoadingIndicator) {
-                checkAllPOIsLoaded();
-            }
-        });
+    const radiusInMeters = (transportSpeeds[selectedTransportMode] * selectedMaxDistance / 60) * 1000;
+    loadPOIs(latlng, radiusInMeters, currentIsochroneData ? JSON.stringify(currentIsochroneData) : null);
 }
 
-// Buscar POIs de um tipo específico do servidor
-function fetchPOIsByType(type, latlng, radius, isochroneGeoJSON) {
-    // Criar dados do formulário para a requisição
+let poiRequestId = 0;
+
+function getSelectedPOITypes() {
+    return Object.keys(poiTypes).filter(type => document.getElementById(`poi-${type}`)?.checked);
+}
+
+// Carrega todos os tipos de POI selecionados num único pedido
+function loadPOIs(latlng, radius, isochroneGeoJSON) {
+    const requestId = ++poiRequestId;
+    Object.keys(poiTypes).forEach(type => {
+        poiLayers[type].clearLayers();
+        poiLayers[type].loaded = false;
+    });
+
+    const types = getSelectedPOITypes();
+    if (types.length === 0) {
+        hidePOILoading();
+        return Promise.resolve();
+    }
+    showPOILoading();
+
     const formData = new FormData();
-    formData.append('type', type);
+    formData.append('types', JSON.stringify(types));
     formData.append('lat', latlng.lat);
     formData.append('lng', latlng.lng);
     formData.append('radius', radius);
-    
-    // Adicionar o GeoJSON da isócrona se disponível
     if (isochroneGeoJSON) {
         formData.append('isochrone', isochroneGeoJSON);
     }
-    
-    // Retornar uma promessa para que possamos controlar o fluxo de múltiplas requisições
-    return new Promise((resolve, reject) => {
-        // Fazer requisição AJAX para o servidor
-        fetch('includes/fetch_pois.php', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`Erro HTTP! Estado: ${response.status}`);
+
+    return fetch('includes/fetch_pois.php', { method: 'POST', body: formData })
+        .then(response => response.json())
+        .then(data => {
+            if (requestId !== poiRequestId) return; // um clique mais recente já substituiu este pedido
+            if (!data.success) {
+                throw new Error(data.message || 'Erro ao carregar POIs');
             }
-            return response.text(); // Obter como texto primeiro para verificar se é JSON válido
-        })
-        .then(text => {
-            // Tentar analisar a resposta como JSON
-            try {
-                const data = JSON.parse(text);
-                
-                if (data.success) {
-                    // Adicionar POIs ao mapa
-                    addPOIsToMap(type, data.pois);
-                    resolve(data);
-                } else {
-                    console.error(`Erro ao buscar POIs do tipo ${type}:`, data.message);
-                    if (data.debug) {
-                        console.debug(`Informação de depuração para ${type}:`, data.debug);
-                    }
-                    reject(new Error(data.message));
-                }
-            } catch (parseError) {
-                console.error(`Erro ao analisar JSON para ${type}:`, parseError);
-                console.debug('Resposta bruta:', text);
-                reject(parseError);
-            }
+            types.forEach(type => addPOIsToMap(type, data.by_type[type] || []));
         })
         .catch(error => {
-            console.error(`Erro ao processar requisição para ${type}:`, error);
-            reject(error);
+            if (requestId !== poiRequestId) return;
+            console.error('Erro ao buscar POIs:', error);
+            types.forEach(type => { poiLayers[type].loaded = true; });
+            hidePOILoading();
+            showPOIError(error.message);
         });
-    });
+}
+
+function showPOIError(message) {
+    const el = document.getElementById('stats-content');
+    if (el && !el.querySelector('.poi-error')) {
+        const div = document.createElement('div');
+        div.className = 'error-message poi-error';
+        div.textContent = 'Não foi possível carregar os pontos de interesse: ' + message;
+        el.prepend(div);
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // Adicionar POIs ao mapa
 function addPOIsToMap(type, pois) {
     const poiInfo = poiTypes[type];
-    
-    // Criar marcadores para cada POI
-    pois.forEach(poi => {
-        // Criar ícone personalizado
-        const icon = L.divIcon({
-            html: `<i class="fas fa-${poiInfo.icon} ${poiInfo.class}"></i>`,
-            className: 'poi-icon',
-            iconSize: [36, 36],
-            iconAnchor: [18, 18]
-        });
-        
-        // Criar marcador com ícone personalizado
-        const marker = L.marker([poi.latitude, poi.longitude], {
-            icon: icon
-        });
-        
-        // Criar conteúdo do popup com toda a informação disponível
-        let popupContent = `
+    const icon = L.divIcon({
+        html: `<i class="fas fa-${poiInfo.icon} ${poiInfo.class}"></i>`,
+        className: 'poi-icon',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+    });
+
+    const markers = pois.map(poi => {
+        const marker = L.marker([poi.latitude, poi.longitude], { icon: icon });
+        marker.bindPopup(`
             <div class="popup-content">
-                <h4>${poi.name || poiInfo.name}</h4>
-                <button class="popup-directions-btn" onclick="openDirections(${poi.latitude}, ${poi.longitude})">
+                <h4>${escapeHTML(poi.name || poiInfo.name)}</h4>
+                <button class="popup-directions-btn" onclick="openDirections(${Number(poi.latitude)}, ${Number(poi.longitude)})">
                     <i class="fas fa-directions"></i> Obter Direções
                 </button>
             </div>
-        `;
-        
-        // Adicionar popup ao marcador
-        marker.bindPopup(popupContent, { 
-            maxWidth: 300, 
+        `, {
+            maxWidth: 300,
             minWidth: 240,
-            className: 'poi-popup' 
+            className: 'poi-popup'
         });
-        
-        // Adicionar ao grupo de camadas
-        marker.addTo(poiLayers[type]);
+        return marker;
     });
-    
-    // Sinalizar que este tipo de POI foi carregado
+    poiLayers[type].addLayers(markers);
+
     poiLayers[type].loaded = true;
-    
-    // Verificar se todos os POIs foram carregados
     checkAllPOIsLoaded();
 }
 
@@ -860,7 +681,10 @@ function openDirections(lat, lng) {
 /**
  * Atualizar estatísticas de área com dados da API
  */
+let statsRequestId = 0;
+
 function updateAreaStats(latlng, radius, isochroneGeoJSON) {
+    const requestId = ++statsRequestId;
     // Mostrar indicador de carregamento no painel de estatísticas
     const statsContent = document.getElementById('stats-content');
     if (statsContent) {
@@ -908,6 +732,7 @@ function updateAreaStats(latlng, radius, isochroneGeoJSON) {
         return response.text(); // Obter como texto primeiro para verificar se é JSON válido
     })
     .then(text => {
+        if (requestId !== statsRequestId) return;
         try {
             const data = JSON.parse(text);
             
@@ -1113,7 +938,7 @@ function identifyMunicipio(latlng) {
         btn.className = 'municipio-link-btn modern-button';
         
         // Add an icon and the location name to the button
-        btn.innerHTML = `<i class="fas ${locationIcon}"></i> ${locationName}`;
+        btn.innerHTML = `<i class="fas ${locationIcon}"></i> ${escapeHTML(locationName)}`;
         
         // Add modern styling directly to the button
         btn.style.backgroundColor = '#3498db';
@@ -1215,45 +1040,8 @@ function identifyMunicipio(latlng) {
         .catch(error => {
             console.error('Erro ao identificar localização:', error);
             
-            // Tentar buscar diretamente da API
-            console.log('A tentar buscar diretamente da API...');
-            
-            // Tentar API direta como fallback
-            fetch(`http://json.localhost:8080/gps/${latlng.lat},${latlng.lng}/base/detalhes`)
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Resposta direta da API:', data);
-                    
-                    // Criar um objeto de dados de localização
-                    const locationData = {
-                        nomeMunicipio: data.concelho || (data.detalhesMunicipio ? data.detalhesMunicipio.nome : ''),
-                        freguesia: data.freguesia || (data.detalhesFreguesia ? data.detalhesFreguesia.nome : ''),
-                        distrito: data.distrito || (data.detalhesMunicipio ? data.detalhesMunicipio.distrito : '')
-                    };
-                    
-                    // Verificar se temos os dados para o nível de detalhe selecionado
-                    let hasRequiredData = false;
-                    if (detailLevel === 'freguesia' && locationData.freguesia) {
-                        hasRequiredData = true;
-                    } else if (detailLevel === 'distrito' && locationData.distrito) {
-                        hasRequiredData = true;
-                    } else if (locationData.nomeMunicipio) {
-                        hasRequiredData = true;
-                    }
-                    
-                    if (hasRequiredData) {
-                        displayMunicipioData(locationData);
-                    } else {
-                        let errorMsg = 'Não foi possível identificar a localização';
-                        municipioInfo.textContent = errorMsg;
-                        municipioInfo.classList.remove('loading');
-                    }
-                })
-                .catch(directError => {
-                    console.error('Erro com a chamada direta da API:', directError);
-                    municipioInfo.textContent = 'Erro ao identificar localização';
-                    municipioInfo.classList.remove('loading');
-                });
+            municipioInfo.textContent = 'Erro ao identificar localização';
+            municipioInfo.classList.remove('loading');
         });
 }
 
