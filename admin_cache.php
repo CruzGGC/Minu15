@@ -152,7 +152,7 @@ if ($isAuthenticated && !isset($_GET['view'])) {
             </form>
             
             <div class="links">
-                <a href="index.php">Back to Home</a>
+                <a href="index.html">Back to Home</a>
             </div>
         <?php else: ?>
             <h1>Admin Panel</h1>
@@ -162,7 +162,7 @@ if ($isAuthenticated && !isset($_GET['view'])) {
             <div class="links">
                 <p><a href="scripts/common/clear_cache.php">Manage Cache</a></p>
                 <p><a href="?logout=1">Logout</a></p>
-                <p><a href="index.php">Back to Home</a></p>
+                <p><a href="index.html">Back to Home</a></p>
             </div>
         <?php endif; ?>
     </div>

@@ -165,7 +165,7 @@ function formatDemographicData($data) {
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -176,16 +176,17 @@ function formatDemographicData($data) {
     <!-- CSS Personalizado -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/location.css">
+    <link rel="stylesheet" href="css/theme.css">
     
     <style>
         :root {
-            --primary-color: #3498db;
-            --secondary-color: #2c3e50;
+            --primary-color: #0d7480;
+            --secondary-color: #1f3038;
             --accent-color: #2ecc71;
             --background-color: #f5f8fa;
             --card-background: #ffffff;
-            --text-color: #34495e;
-            --light-text: #7f8c8d;
+            --text-color: #2c3c44;
+            --light-text: #5d6b72;
             --border-radius: 10px;
             --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
             --transition-speed: 0.3s;
@@ -209,7 +210,7 @@ function formatDemographicData($data) {
         }
         
         html, body {
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Geist', system-ui, sans-serif;
             background-color: var(--background-color);
             color: var(--text-color);
             line-height: 1.6;
@@ -371,7 +372,7 @@ function formatDemographicData($data) {
             font-weight: 500;
             padding: 10px 15px;
             border-radius: 30px;
-            background-color: rgba(52, 152, 219, 0.1);
+            background-color: rgba(13, 116, 128, 0.1);
             transition: all 0.3s ease;
         }
         
@@ -379,7 +380,7 @@ function formatDemographicData($data) {
             background-color: var(--primary-color);
             color: white;
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            box-shadow: 0 5px 15px rgba(13, 116, 128, 0.3);
         }
         
         .info-row {
@@ -732,7 +733,7 @@ function formatDemographicData($data) {
             border-radius: 8px !important;
             padding: 10px 14px !important;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2) !important;
-            font-family: 'Poppins', sans-serif !important;
+            font-family: 'Geist', system-ui, sans-serif !important;
             font-size: 14px !important;
             color: white !important;
             pointer-events: none !important;
@@ -1705,7 +1706,7 @@ function formatDemographicData($data) {
             // Initialize charts if they exist
             const initCharts = () => {
                 // Chart.js Global Configuration
-                Chart.defaults.font.family = "'Poppins', sans-serif";
+                Chart.defaults.font.family = "'Geist', system-ui, sans-serif";
                 Chart.defaults.font.size = 14;
                 Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(44, 62, 80, 0.9)';
                 Chart.defaults.plugins.tooltip.padding = 12;
@@ -1719,8 +1720,8 @@ function formatDemographicData($data) {
                 
                 // Color palettes
                 const mainColors = [
-                    '#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6', 
-                    '#1abc9c', '#34495e', '#d35400', '#c0392b', '#16a085'
+                    '#0d7480', '#2ecc71', '#e74c3c', '#f39c12', '#b8436b', 
+                    '#1abc9c', '#2c3c44', '#d35400', '#c0392b', '#16a085'
                 ];
                 
                 const buildingAgeColors = [
@@ -1737,7 +1738,7 @@ function formatDemographicData($data) {
                             labels: ['Homens', 'Mulheres'],
                             datasets: [{
                                 data: [<?php echo $males; ?>, <?php echo $females; ?>],
-                                backgroundColor: ['#3498db', '#e74c3c'],
+                                backgroundColor: ['#0d7480', '#e74c3c'],
                                 borderWidth: 1,
                                 borderColor: '#ffffff'
                             }]
@@ -1776,7 +1777,7 @@ function formatDemographicData($data) {
                                     <?php echo $workingPopulation; ?>, 
                                     <?php echo $elderlyPopulation; ?>
                                 ],
-                                backgroundColor: ['#3498db', '#2ecc71', '#f39c12', '#9b59b6'],
+                                backgroundColor: ['#0d7480', '#2ecc71', '#f39c12', '#b8436b'],
                                 borderWidth: 1,
                                 borderColor: '#ffffff'
                             }]
@@ -1848,7 +1849,7 @@ function formatDemographicData($data) {
                                     <?php echo $rentedHomes; ?>, 
                                     <?php echo $primaryResidences - $ownedHomes - $rentedHomes; ?>
                                 ],
-                                backgroundColor: ['#3498db', '#e74c3c', '#95a5a6'],
+                                backgroundColor: ['#0d7480', '#e74c3c', '#95a5a6'],
                                 borderWidth: 1,
                                 borderColor: '#ffffff'
                             }]
@@ -1882,7 +1883,7 @@ function formatDemographicData($data) {
                             labels: ['1-2 Pisos', '3+ Pisos'],
                             datasets: [{
                                 data: [<?php echo $lowBuildings; ?>, <?php echo $highBuildings; ?>],
-                                backgroundColor: ['#3498db', '#9b59b6'],
+                                backgroundColor: ['#0d7480', '#b8436b'],
                                 borderWidth: 1,
                                 borderColor: '#ffffff'
                             }]
@@ -2002,8 +2003,8 @@ function formatDemographicData($data) {
                     datasets: [
                         {
                             label: 'Censo 2011',
-                            backgroundColor: 'rgba(52, 152, 219, 0.5)',
-                            borderColor: 'rgba(52, 152, 219, 1)',
+                            backgroundColor: 'rgba(13, 116, 128, 0.5)',
+                            borderColor: 'rgba(13, 116, 128, 1)',
                             borderWidth: 1,
                             data: [
                                 <?php echo $population2011 ?: 0; ?>,
@@ -2103,9 +2104,9 @@ function formatDemographicData($data) {
                         const inactiveIndex = year === 2021 ? 0 : 1;
                         
                         charts.data.datasets[activeIndex].backgroundColor = year === 2021 ? 
-                            'rgba(46, 204, 113, 0.7)' : 'rgba(52, 152, 219, 0.7)';
+                            'rgba(46, 204, 113, 0.7)' : 'rgba(13, 116, 128, 0.7)';
                         charts.data.datasets[inactiveIndex].backgroundColor = year === 2021 ? 
-                            'rgba(52, 152, 219, 0.2)' : 'rgba(46, 204, 113, 0.2)';
+                            'rgba(13, 116, 128, 0.2)' : 'rgba(46, 204, 113, 0.2)';
                             
                         charts.update();
                     }

@@ -3,3 +3,4 @@ logs/*
 cache/*
 !cache/.htaccess
 config/local_config.php
+.taste-skill/

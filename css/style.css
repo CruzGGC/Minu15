@@ -8,23 +8,23 @@
 }
 
 :root {
-    --primary-color: #4361ee;
-    --secondary-color: #3a0ca3;
-    --accent-color: #4cc9f0;
+    --primary-color: #0d7480;
+    --secondary-color: #0b5f69;
+    --accent-color: #5fb3ba;
     --success-color: #4ade80;
     --warning-color: #fb8500;
     --danger-color: #ef476f;
-    --dark-color: #212529;
+    --dark-color: #1f3038;
     --light-color: #f8f9fa;
-    --body-color: #f2f5f7;
-    --text-color: #1d3557;
+    --body-color: #f7f9fa;
+    --text-color: #1f3038;
     --border-radius: 12px;
     --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     line-height: 1.6;
     color: var(--text-color);
     background-color: var(--body-color);
@@ -250,7 +250,7 @@ body:has(.top-nav) #map {
 }
 
 .map-style-option:hover {
-    background-color: rgba(67, 97, 238, 0.1);
+    background-color: rgba(13, 116, 128, 0.1);
 }
 
 .map-style-icon {
@@ -269,7 +269,7 @@ body:has(.top-nav) #map {
 .map-style-option.active .map-style-icon {
     background-color: var(--primary-color);
     color: white;
-    box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+    box-shadow: 0 4px 8px rgba(13, 116, 128, 0.3);
 }
 
 .map-style-option span {
@@ -289,7 +289,7 @@ body:has(.top-nav) #map {
 }
 
 .transport-option:hover {
-    background-color: rgba(67, 97, 238, 0.1);
+    background-color: rgba(13, 116, 128, 0.1);
 }
 
 .transport-icon {
@@ -308,7 +308,7 @@ body:has(.top-nav) #map {
 .transport-option.active .transport-icon {
     background-color: var(--primary-color);
     color: white;
-    box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+    box-shadow: 0 4px 8px rgba(13, 116, 128, 0.3);
 }
 
 .transport-option span {
@@ -377,7 +377,7 @@ body:has(.top-nav) #map {
 .search-box:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+    box-shadow: 0 0 0 3px rgba(13, 116, 128, 0.15);
     background-color: #fff;
 }
 
@@ -391,7 +391,7 @@ body:has(.top-nav) #map {
     cursor: pointer;
     margin-left: 10px;
     transition: all 0.25s ease;
-    box-shadow: 0 4px 8px rgba(67, 97, 238, 0.2);
+    box-shadow: 0 4px 8px rgba(13, 116, 128, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -400,12 +400,12 @@ body:has(.top-nav) #map {
 .search-button:hover {
     background-color: var(--secondary-color);
     transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(67, 97, 238, 0.25);
+    box-shadow: 0 6px 12px rgba(13, 116, 128, 0.25);
 }
 
 .search-button:active {
     transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(67, 97, 238, 0.2);
+    box-shadow: 0 2px 4px rgba(13, 116, 128, 0.2);
 }
 
 /* Calculate Button */
@@ -666,7 +666,7 @@ body:has(.top-nav) #map {
     color: #f1c40f; 
 }
 .poi-supermarket { 
-    color: #4cc9f0; 
+    color: #5fb3ba; 
 }
 .poi-mall { 
     color: #48dbfb; 
@@ -693,13 +693,13 @@ body:has(.top-nav) #map {
     color: #6F1E51; 
 }
 .poi-museum { 
-    color: #9b59b6; 
+    color: #b8436b; 
 }
 .poi-theater { 
-    color: #8e44ad; 
+    color: #b8436b; 
 }
 .poi-sport { 
-    color: #3498db; 
+    color: #0d7480; 
 }
 .poi-park { 
     color: var(--success-color); 
@@ -761,7 +761,7 @@ body:has(.top-nav) #map {
 .spinner {
     width: 50px;
     height: 50px;
-    border: 5px solid rgba(67, 97, 238, 0.1);
+    border: 5px solid rgba(13, 116, 128, 0.1);
     border-top: 5px solid var(--primary-color);
     border-radius: 50%;
     animation: spin 1.5s linear infinite;
@@ -1052,7 +1052,7 @@ body:has(.top-nav) #map {
 /* Custom Leaflet Styles */
 .leaflet-popup-content {
     max-width: 280px; /* Increased for wider popups */
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     font-size: 12px; /* Keeping smaller font size */
 }
 
@@ -1123,9 +1123,9 @@ body:has(.top-nav) #map {
 
 .autocomplete-item i {
     margin-right: 12px;
-    color: #4361ee;
+    color: #0d7480;
     font-size: 16px;
-    background-color: rgba(67, 97, 238, 0.1);
+    background-color: rgba(13, 116, 128, 0.1);
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -1138,7 +1138,7 @@ body:has(.top-nav) #map {
 .ui-menu-item:hover .autocomplete-item i,
 .ui-state-active .autocomplete-item i {
     transform: scale(1.1);
-    background-color: rgba(67, 97, 238, 0.2);
+    background-color: rgba(13, 116, 128, 0.2);
 }
 
 /* Enhanced POI Popup Styles */
@@ -1210,7 +1210,7 @@ body:has(.top-nav) #map {
 
 /* Top Navigation */
 .top-nav {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-color);
     color: white;
     padding: 0.8rem 0;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -1349,7 +1349,7 @@ body:has(.top-nav) #map {
 .input-group input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    box-shadow: 0 0 0 3px rgba(13, 116, 128, 0.1);
 }
 
 .input-group button {
@@ -1548,7 +1548,7 @@ body:has(.top-nav) #map {
 .analyze-button {
     width: 100%;
     padding: 1rem;
-    background: linear-gradient(135deg, var(--success-color), #22c55e);
+    background: var(--primary-color);
     color: white;
     border: none;
     border-radius: var(--border-radius);
@@ -1654,7 +1654,7 @@ body:has(.top-nav) #map {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    background: var(--primary-color);
     transition: width 0.3s ease;
     width: 0%;
 }
@@ -1702,7 +1702,7 @@ body:has(.top-nav) #map {
 }
 
 .toggle-btn:hover {
-    background: rgba(67, 97, 238, 0.1);
+    background: rgba(13, 116, 128, 0.1);
 }
 
 .results-content {
@@ -1817,7 +1817,7 @@ body:has(.top-nav) #map {
 
 .score-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+    background: var(--primary-color);
     border-radius: 3px;
     transition: width 0.3s ease;
 }
@@ -2089,7 +2089,7 @@ body:has(.top-nav) #map {
 .poi-item-finder .importance-select:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
+    box-shadow: 0 0 0 2px rgba(13, 116, 128, 0.1);
 }
 
 /* Enable importance selector when checkbox is checked */
@@ -2151,7 +2151,7 @@ body:has(.top-nav) #map {
 .ideal-finder-page .calculate-button {
     width: 100%;
     padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, var(--success-color), #22c55e);
+    background: var(--primary-color);
     color: white;
     border: none;
     border-radius: var(--border-radius);
@@ -2223,7 +2223,7 @@ body:has(.top-nav) #map {
 }
 
 .panel-header:hover {
-    background: rgba(67, 97, 238, 0.05);
+    background: rgba(13, 116, 128, 0.05);
 }
 
 /* Mobile panel styles */
@@ -2305,7 +2305,7 @@ body:has(.top-nav) #map {
 /* Municipio identification in statistics panel */
 .freguesia-info {
     cursor: pointer;
-    color: #2980b9;
+    color: #0b5f69;
     text-decoration: underline;
     margin-top: 10px;
     padding: 5px;
@@ -2322,7 +2322,7 @@ body:has(.top-nav) #map {
 
 .freguesia-info.loading {
     background-color: #f5f5f5;
-    color: #7f8c8d;
+    color: #5d6b72;
     text-decoration: none;
     cursor: wait;
     position: relative;
@@ -2338,7 +2338,7 @@ body:has(.top-nav) #map {
     width: 14px;
     height: 14px;
     border: 2px solid #bdc3c7;
-    border-top-color: #3498db;
+    border-top-color: #0d7480;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -2354,7 +2354,7 @@ body:has(.top-nav) #map {
 
 /* Modern municipality button */
 .municipio-link-btn.modern-button {
-    background-color: #3498db;
+    background-color: #0d7480;
     color: white;
     border: none;
     border-radius: 4px;
@@ -2376,7 +2376,7 @@ body:has(.top-nav) #map {
 }
 
 .municipio-link-btn.modern-button:hover {
-    background-color: #2980b9;
+    background-color: #0b5f69;
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
 
@@ -2391,7 +2391,7 @@ body:has(.top-nav) #map {
 .settings-group h4 {
     font-size: 15px;
     margin-bottom: 12px;
-    color: #2c3e50;
+    color: #1f3038;
     border-bottom: 1px solid #eee;
     padding-bottom: 8px;
 }
@@ -2427,8 +2427,8 @@ body:has(.top-nav) #map {
 
 .setting-row select:focus {
     outline: none;
-    border-color: #3498db;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    border-color: #0d7480;
+    box-shadow: 0 0 0 2px rgba(13, 116, 128, 0.2);
 }
 
 /* Weight Categories Styles */
@@ -2454,7 +2454,7 @@ body:has(.top-nav) #map {
 }
 
 .weight-header:hover {
-    color: #3498db;
+    color: #0d7480;
 }
 
 .weight-content {
@@ -2519,11 +2519,11 @@ body:has(.top-nav) #map {
     padding: 15px;
     background-color: #f8f9fa;
     border-radius: 6px;
-    border-left: 4px solid #3498db;
+    border-left: 4px solid #0d7480;
 }
 
 .demographics-section h3 {
-    color: #2980b9;
+    color: #0b5f69;
     margin-top: 0;
     margin-bottom: 12px;
 }
@@ -2539,7 +2539,7 @@ body:has(.top-nav) #map {
     height: 30px;
     border: 3px solid rgba(0, 0, 0, 0.1);
     border-radius: 50%;
-    border-top-color: #3498db;
+    border-top-color: #0d7480;
     animation: spin 1s ease-in-out infinite;
     margin: 20px auto;
     display: block;
@@ -2675,7 +2675,7 @@ body:has(.top-nav) #map {
 .poi-loading-spinner {
     width: 20px;
     height: 20px;
-    border: 3px solid rgba(67, 97, 238, 0.2);
+    border: 3px solid rgba(13, 116, 128, 0.2);
     border-top: 3px solid var(--primary-color);
     border-radius: 50%;
     animation: spin 1s linear infinite;
