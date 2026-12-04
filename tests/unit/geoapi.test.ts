@@ -18,3 +18,53 @@ test('rejects .. and empty or odd segments', () => {
 		expect(() => geoapiPath(bad)).toThrow();
 	}
 });
+
+import { afterEach, vi } from 'vitest';
+
+vi.mock('#lib/server/cache.ts', () => ({ cached: (_k: string, f: () => unknown) => f() }));
+const geo = await import('#lib/server/geoapi.ts');
+
+afterEach(() => vi.unstubAllGlobals());
+
+function stubGeoapi(routes: Record<string, unknown>) {
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (url: string) => {
+			const path = decodeURIComponent(new URL(url).pathname.slice(1));
+			return path in routes
+				? new Response(JSON.stringify(routes[path]))
+				: new Response(JSON.stringify({ erro: 'não encontrado' }), { status: 404 });
+		})
+	);
+}
+
+test('gps merges the parish detail (census, boundary) into the point lookup', async () => {
+	stubGeoapi({
+		'gps/38.7369,-9.1427/base/detalhes': { concelho: 'Lisboa', freguesia: 'Arroios', distrito: 'Lisboa' },
+		'municipio/Lisboa/freguesia/Arroios': { nome: 'Arroios', censos2021: { N_INDIVIDUOS: 33000 }, geojson: { type: 'Feature' } }
+	});
+	const d = await geo.gps(38.7369, -9.1427);
+	expect(d).toMatchObject({ municipio: 'Lisboa', freguesia: 'Arroios', censos2021: { N_INDIVIDUOS: 33000 } });
+	expect(d?.geojson).toBeDefined();
+});
+
+test('GeoAPI { erro } → null', async () => {
+	stubGeoapi({});
+	expect(await geo.distrito('Atlântida')).toBeNull();
+});
+
+test('municipiosDoDistrito keeps names and codes only', async () => {
+	stubGeoapi({
+		'distrito/Lisboa/municipios': { distrito: 'Lisboa', municipios: [{ nome: 'Sintra', codigoine: '1111', geojson: {} }] }
+	});
+	expect(await geo.municipiosDoDistrito('Lisboa')).toEqual({ distrito: 'Lisboa', municipios: [{ nome: 'Sintra', codigoine: '1111' }] });
+});
+
+test('proxy route trims the municipality list (no geometries)', async () => {
+	stubGeoapi({
+		'distrito/Lisboa/municipios': { distrito: 'Lisboa', municipios: [{ nome: 'Sintra', codigoine: '1111', geojson: { big: true } }] }
+	});
+	const { GET } = await import('../../src/routes/api/geoapi/[...path]/+server.ts');
+	const res = await GET({ params: { path: 'distrito/Lisboa/municipios' }, setHeaders: () => {} } as never);
+	expect(await res.json()).toEqual({ distrito: 'Lisboa', municipios: [{ nome: 'Sintra', codigoine: '1111' }] });
+});

@@ -29,3 +29,54 @@ export async function geoapiGet<T = Record<string, unknown>>(path: string): Prom
 	if (!data || typeof data !== 'object' || 'erro' in data) return null;
 	return data as T;
 }
+
+type Data = Record<string, unknown>;
+const get = (...segments: string[]) => geoapiGet<Data>(geoapiPath(segments));
+
+/** Freguesia de um ponto, com Censos, área e limite da freguesia completa. */
+export async function gps(lat: number, lng: number): Promise<Data | null> {
+	const coords = `${Math.round(lat * 1e6) / 1e6},${Math.round(lng * 1e6) / 1e6}`;
+	const base = await get('gps', coords, 'base', 'detalhes');
+	if (!base) return null;
+	const municipio = (base.concelho ?? (base.detalhesMunicipio as Data | undefined)?.nome) as string | undefined;
+	const freguesia = base.freguesia as string | undefined;
+	const data: Data = { ...base, municipio };
+	if (municipio && freguesia) {
+		const detail = await get('municipio', municipio, 'freguesia', freguesia);
+		if (detail) return { ...detail, ...data };
+	}
+	return data;
+}
+
+export async function freguesia(nome: string, municipio: string): Promise<Data | null> {
+	const d = await get('municipio', municipio, 'freguesia', nome);
+	return d && { freguesia: nome, municipio, ...d };
+}
+
+export async function municipio(nome: string): Promise<Data | null> {
+	const d = await get('municipio', nome);
+	return d && { municipio: nome, ...d };
+}
+
+export async function distrito(nome: string): Promise<Data | null> {
+	const d = await get('distrito', nome);
+	return d && { distrito: nome, ...d };
+}
+
+/** Só os nomes (a versão completa tem ~17 MB de geometrias). */
+export const distritos = () => get('distritos', 'base');
+
+export async function municipiosDoDistrito(nome: string) {
+	const d = await get('distrito', nome, 'municipios');
+	if (!d) return null;
+	const list = (d.municipios as Data[] | undefined) ?? [];
+	return {
+		distrito: (d.distrito as string) ?? nome,
+		municipios: list.map((m) => ({ nome: (m.nome as string) ?? '', codigoine: (m.codigoine as string) ?? null }))
+	};
+}
+
+export async function freguesiasDoMunicipio(nome: string) {
+	const d = await get('municipio', nome, 'freguesias');
+	return d && { nome: (d.nome as string) ?? nome, freguesias: (d.freguesias as string[]) ?? [] };
+}
