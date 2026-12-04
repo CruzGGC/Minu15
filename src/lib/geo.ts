@@ -33,3 +33,25 @@ export function circlePolygon(lat: number, lng: number, meters: number, steps = 
 	ring.push(ring[0]);
 	return { type: 'Polygon', coordinates: [ring] };
 }
+
+/** Caixa [oeste, sul, este, norte] de qualquer GeoJSON (para enquadrar limites no mapa). */
+export function bbox(g: GeoJSON.GeoJSON): [number, number, number, number] {
+	const b: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+	const walk = (c: unknown): void => {
+		if (Array.isArray(c) && typeof c[0] === 'number') {
+			b[0] = Math.min(b[0], c[0]);
+			b[1] = Math.min(b[1], c[1] as number);
+			b[2] = Math.max(b[2], c[0]);
+			b[3] = Math.max(b[3], c[1] as number);
+		} else if (Array.isArray(c)) c.forEach(walk);
+	};
+	const visit = (x: GeoJSON.GeoJSON | null): void => {
+		if (!x) return;
+		if (x.type === 'FeatureCollection') x.features.forEach(visit);
+		else if (x.type === 'Feature') visit(x.geometry);
+		else if (x.type === 'GeometryCollection') x.geometries.forEach(visit);
+		else walk(x.coordinates);
+	};
+	visit(g);
+	return b;
+}

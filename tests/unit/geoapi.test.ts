@@ -68,3 +68,10 @@ test('proxy route trims the municipality list (no geometries)', async () => {
 	const res = await GET({ params: { path: 'distrito/Lisboa/municipios' }, setHeaders: () => {} } as never);
 	expect(await res.json()).toEqual({ distrito: 'Lisboa', municipios: [{ nome: 'Sintra', codigoine: '1111' }] });
 });
+
+test('proxy route trims the parish list (no geometries)', async () => {
+	stubGeoapi({ 'municipio/Lisboa/freguesias': { nome: 'Lisboa', freguesias: ['Ajuda', 'Arroios'], geojsons: { big: true } } });
+	const { GET } = await import('../../src/routes/api/geoapi/[...path]/+server.ts');
+	const res = await GET({ params: { path: 'municipio/Lisboa/freguesias' }, setHeaders: () => {} } as never);
+	expect(await res.json()).toEqual({ nome: 'Lisboa', freguesias: ['Ajuda', 'Arroios'] });
+});

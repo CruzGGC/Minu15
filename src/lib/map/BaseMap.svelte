@@ -18,11 +18,13 @@
 		map?: MapLibreMap;
 		center?: [number, number];
 		zoom?: number;
+		/** Enquadra o mapa nesta caixa [oeste, sul, este, norte]. */
+		bounds?: [number, number, number, number];
 		onclick?: (e: MapMouseEvent) => void;
 		children?: Snippet;
 	}
 
-	let { map = $bindable(), center = [-8.2, 39.6], zoom = 6, onclick, children }: Props = $props();
+	let { map = $bindable(), center = [-8.2, 39.6], zoom = 6, bounds, onclick, children }: Props = $props();
 
 	const [w, s, e, n] = PORTUGAL_BBOX;
 	const maxBounds: [number, number, number, number] = [w - 1, s - 1, e + 1, n + 1];
@@ -39,6 +41,8 @@
 	{center}
 	{zoom}
 	{maxBounds}
+	{bounds}
+	fitBoundsOptions={{ padding: 40 }}
 	{onclick}
 	class="base-map"
 >

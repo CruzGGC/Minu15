@@ -17,3 +17,12 @@ test('circlePolygon is a closed ring at the given radius', () => {
 		expect(Math.abs(haversine(38.7, -9.14, lat, lng) - 1000)).toBeLessThan(5);
 	}
 });
+
+import { bbox } from '#lib/geo.ts';
+
+test('bbox covers every position of a Feature or FeatureCollection', () => {
+	const a = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-9.2, 38.7], [-9.1, 38.7], [-9.1, 38.8], [-9.2, 38.7]]] } };
+	const b = { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: [[[[-8, 37], [-7.5, 37], [-7.5, 37.2], [-8, 37]]]] } };
+	expect(bbox({ type: 'FeatureCollection', features: [a, b] } as never)).toEqual([-9.2, 37, -7.5, 38.8]);
+	expect(bbox(a as never)).toEqual([-9.2, 38.7, -9.1, 38.8]);
+});
