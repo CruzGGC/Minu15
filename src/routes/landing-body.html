@@ -1,0 +1,221 @@
+<!-- type: software
+     deal: hero collage, nav nav-centre, close close-type (re-dealt: a six-letter name cannot run line to line), footer footer-dark, rhythm space, buttons solid, mark stack, ground sky, effect none (the lit ground only)
+     palette cool-white-slate (teal is the colour of the reachable area on the map, slate the ink of map labels), type geist
+     moments: pinned-chapters in #ferramentas (the three tools, one screenshot each) -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Saltar para o conteúdo</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Minu15</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item"><a class="nav__link" href="#mapa">Mapa</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#ferramentas">Ferramentas <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-4">
+              <p class="t-label">Ferramentas</p>
+              <a href="/mapa">Mapa interativo<span>Serviços a 5 a 30 minutos</span></a>
+              <a href="/localizador">Localizador ideal<span>Zonas que servem a sua lista</span></a>
+              <a href="/censos">Dados demográficos<span>Censos 2011 e 2021 por freguesia</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Perguntas</a></div>
+      <div class="nav__item"><a class="nav__link" href="#dados">Dados</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/mapa">Abrir o mapa</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Mapa do que fica a 15 minutos, em Portugal</h1>
+        <p class="hero__lead">Escolha uma morada e o Minu15 desenha a área que alcança a pé, de bicicleta ou de carro, conta os serviços lá dentro e dá ao local uma nota de 0 a 100.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/mapa">Abrir o mapa<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#ferramentas">Ver as ferramentas</a></div>
+        <p class="hero__proof">22 tipos de serviço do OpenStreetMap, em todo o país.</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="O painel do Minu15 para Aveiro a 15 minutos a pé: 21 centros de saúde, 11 farmácias e 23 escolas, com a nota 81">
+        <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Minu15 · Aveiro, 15 min a pé</span></div>
+          <div class="d-win__body">
+            <div class="d-side">
+              <span class="is-on"><i></i>Mapa</span><span><i></i>Localizador</span><span><i></i>Censos</span>
+              <span class="d-side__label">Categorias</span><span><i></i>Saúde</span><span><i></i>Educação</span><span><i></i>Comércio</span><span><i></i>Cultura</span>
+            </div>
+            <div class="d-main">
+              <div class="d-main__head"><h4>Serviços na área</h4><span class="d-btn">Calcular</span></div>
+              <div class="d-tabs"><span class="is-on">A pé</span><span>Bicicleta</span><span>Carro</span></div>
+              <div class="d-rows">
+                <div class="d-row"><span class="d-thumb" style="background:#2f8f6b"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>Centros de saúde</b><small>Saúde</small></div><span class="num">21</span><span class="d-chip">Na área</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#2f8f6b"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M12 9v6M9 12h6"/></svg></span><div><b>Farmácias</b><small>Saúde</small></div><span class="num">11</span><span class="d-chip">Na área</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#c46a2b"><svg viewBox="0 0 24 24"><path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12v5l5 2 5-2v-5"/></svg></span><div><b>Escolas</b><small>Educação</small></div><span class="num">23</span><span class="d-chip">Na área</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#2f8f6b"><svg viewBox="0 0 24 24"><path d="M8 4c-3 0-4 3-3 7l2 9 2-6h6l2 6 2-9c1-4 0-7-3-7-2 0-3 1-4 1s-2-1-4-1z"/></svg></span><div><b>Clínicas dentárias</b><small>Saúde</small></div><span class="num">6</span><span class="d-chip">Na área</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#b8433a"><svg viewBox="0 0 24 24"><path d="M5 20V6l7-3 7 3v14"/><path d="M12 9v6M9 12h6"/></svg></span><div><b>Hospitais</b><small>Saúde</small></div><span class="num">1</span><span class="d-chip d-chip--low">Só um</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#c46a2b"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Universidades</b><small>Educação</small></div><span class="num">0</span><span class="d-chip d-chip--out">Fora</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Pontuação do local</h5><span class="d-chip" data-step data-step-at="4">Muito bom</span></div>
+          <div class="d-score" data-step><span class="d-stat">81</span><span>de 100</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span><b>487 serviços</b> em 6 categorias</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Área de <b>4,39 km²</b> a pé</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="mapa" aria-labelledby="mapa-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="mapa-h">O mapa de Aveiro a 15 minutos a pé</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Clique num ponto e a área que alcança fica marcada no mapa, com cada serviço por categoria. Na lista ao lado decide quanto pesa cada tipo de serviço na nota.</p>
+          <p><a class="link" href="#faq">Ver como a nota é calculada</a></p>
+        </div>
+      </div>
+      <div class="ui app" role="img" aria-label="O Minu15 com a lista de pesos por serviço ao lado do mapa de Aveiro, onde a área a 15 minutos a pé aparece a azul com os serviços marcados" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="d-win" aria-hidden="true">
+            <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Pontuação · pesos</span></div>
+            <div class="d-win__body">
+              <div class="d-side">
+                <span><i></i>Saúde</span><span class="is-on"><i></i>Educação</span><span><i></i>Comércio</span><span><i></i>Segurança</span><span><i></i>Administração</span><span><i></i>Cultura</span>
+              </div>
+              <div class="d-main">
+                <div class="d-main__head"><h4>Peso por serviço</h4></div>
+                <div class="d-rows">
+                  <div class="d-row"><div><b>Hospitais</b></div><span class="num">10</span><span class="d-wt"><span class="d-bar" style="--v:100%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Centros de saúde</b></div><span class="num">8</span><span class="d-wt"><span class="d-bar" style="--v:80%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Farmácias</b></div><span class="num">7</span><span class="d-wt"><span class="d-bar" style="--v:70%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Clínicas dentárias</b></div><span class="num">5</span><span class="d-wt"><span class="d-bar" style="--v:50%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Escolas</b></div><span class="num">9</span><span class="d-wt"><span class="d-bar" style="--v:90%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Universidades</b></div><span class="num">6</span><span class="d-wt"><span class="d-bar" style="--v:60%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Jardins de infância</b></div><span class="num">7</span><span class="d-wt"><span class="d-bar" style="--v:70%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Bibliotecas</b></div><span class="num">5</span><span class="d-wt"><span class="d-bar" style="--v:50%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Supermercados</b></div><span class="num">10</span><span class="d-wt"><span class="d-bar" style="--v:100%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Centros comerciais</b></div><span class="num">6</span><span class="d-wt"><span class="d-bar" style="--v:60%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Restaurantes</b></div><span class="num">7</span><span class="d-wt"><span class="d-bar" style="--v:70%"><i></i></span></span></div>
+                  <div class="d-row"><div><b>Multibancos</b></div><span class="num">6</span><span class="d-wt"><span class="d-bar" style="--v:60%"><i></i></span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="map-shot"><img src="images/landing/3.png" alt="" loading="lazy" width="1850" height="955" data-source="client" data-subject="Minu15 map of Aveiro with the 15-minute walking area"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ferramentas" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="ferramentas-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="ferramentas-h">3 ferramentas do Minu15</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Mede o que fica a 15 minutos</h3>
+            <p>Escolha o modo e o tempo, de 5 a 30 minutos. A área segue as ruas reais e cada serviço lá dentro aparece no mapa.</p>
+            <figure class="mo-pc__visual"><img src="images/landing/2.png" alt="O mapa interativo com a área a 15 minutos e os serviços marcados por categoria" width="1852" height="952" data-source="client" data-subject="Minu15 interactive map"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Procura as 5 zonas que servem a sua lista</h3>
+            <p>Marque os serviços de que precisa e a importância de cada um. Um mapa de calor mostra as zonas que melhor respondem; ainda é um conceito.</p>
+            <figure class="mo-pc__visual"><img src="images/landing/5.png" alt="O localizador ideal com um mapa de calor e a segunda melhor zona aberta" width="1849" height="951" data-source="client" data-subject="Minu15 ideal location finder"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Mostra os Censos de 2011 e 2021</h3>
+            <p>Escolha distrito, concelho ou freguesia e compare os dois anos: habitantes, idades, edifícios e alojamentos.</p>
+            <figure class="mo-pc__visual"><img src="images/landing/7.png" alt="O concelho de Aveiro com os limites das freguesias e 80 954 habitantes em 2021" width="1849" height="952" data-source="client" data-subject="Minu15 census data explorer"></figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="faq-h">Perguntas sobre o Minu15</h2></div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>O que é uma cidade de 15 minutos?</h3>
+            <p>Um modelo urbano em que trabalho, escola, saúde e compras ficam a 15 minutos de casa, a pé ou de bicicleta.</p></div>
+          <div class="faq__item"><h3>Como o Minu15 calcula a área?</h3>
+            <p>O OpenRouteService traça a área pelas ruas reais, com a velocidade de cada modo de transporte.</p></div>
+          <div class="faq__item"><h3>Como o Minu15 calcula a nota?</h3>
+            <p>Cada tipo de serviço tem um peso, que pode mudar nas configurações. A nota soma os serviços dentro da área e vai de 0 a 100.</p></div>
+          <div class="faq__item"><h3>O Minu15 funciona fora das cidades?</h3>
+            <p>Sim, em todo o continente e nas ilhas. Onde o OpenStreetMap tem menos dados, a nota fica abaixo da realidade.</p></div>
+          <div class="faq__item"><h3>O localizador ideal do Minu15 já está pronto?</h3>
+            <p>Ainda é um conceito: já mostra as zonas que melhor servem a sua lista, mas vai mudar.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="dados" aria-labelledby="dados-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5 stack-5">
+          <h2 id="dados-h">Dados abertos de 4 fontes</h2>
+          <p class="t-lead">Serviços do OpenStreetMap via Geofabrik, áreas do OpenRouteService e população dos Censos do INE, pela GeoAPI.pt.</p>
+          <ul class="rows">
+            <li><span class="rows__name">Censos de 2011 e 2021</span></li>
+            <li><span class="rows__name">Por freguesia, concelho ou distrito</span></li>
+          </ul>
+          <p><a class="link" href="https://github.com/CruzGGC/Minu15">Ver o código no GitHub</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="panel panel--flush"><div class="dg" data-diagram='{"layout":"fanin","alt":"Os serviços do OpenStreetMap e da Geofabrik, as áreas do OpenRouteService e os Censos da GeoAPI.pt entram no Minu15, que dá a nota de cada local.","sources":[{"label":"OpenStreetMap","icon":"si:openstreetmap","sub":"Serviços"},{"label":"Geofabrik","icon":"ui:download","sub":"Importação"},{"label":"OpenRouteService","icon":"ui:route","sub":"Áreas"},{"label":"GeoAPI.pt","icon":"ui:landmark","sub":"Censos INE"}],"target":{"label":"Minu15","icon":"ui:map-pin"},"then":{"label":"Nota","icon":"ui:chart-column","meta":"0 a 100"}}'></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">O mapa da sua rua, a 15 minutos</h2>
+        <p>Abre no browser, sem conta. Comece por uma morada ou por um clique no mapa.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="/mapa">Abrir o mapa<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Minu15</a>
+          <p class="footer__lede">Acessibilidade urbana em Portugal</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Ferramentas</h3><ul><li><a href="/mapa">Mapa interativo</a></li><li><a href="/localizador">Localizador ideal</a></li><li><a href="/censos">Dados demográficos</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Projeto</h3><ul><li><a href="#mapa">Mapa</a></li><li><a href="#ferramentas">Ferramentas</a></li><li><a href="#faq">Perguntas</a></li><li><a href="#dados">Dados</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Código</h3><ul><li><a href="https://github.com/CruzGGC/Minu15">GitHub</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Equipa</h3><ul><li>Guilherme Cruz</li><li>Pedro Sousa</li><li>Alexandra Dias</li><li>Rodrigo Ferreira</li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Minu15</span>
+        <div class="socials"></div>
+        <span class="credits">Mapas © OpenStreetMap e CARTO · dados GeoAPI.pt e Geofabrik</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>

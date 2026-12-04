@@ -1,0 +1,120 @@
+<title>Minu15: mapa do que fica a 15 minutos, em Portugal</title>
+<meta name="description" content="Escolha uma morada e veja que farmácias, escolas e supermercados alcança a pé, de bicicleta ou de carro, com uma nota de 0 a 100.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Minu15: mapa do que fica a 15 minutos, em Portugal">
+<meta property="og:description" content="Escolha uma morada e veja que serviços alcança a pé, de bicicleta ou de carro.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f9fa">
+<!-- <link rel="canonical" href="https://[domínio do projeto]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/layout/demo.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js"><link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+<style>
+/* hero: the lit sky ground of the art frame, one soft light */
+.hero__art { background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg); }
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+.ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 56px 96px; }
+@media (max-width: 1023px) { .ly-piece--main .d-row:nth-child(n+5) { display: none; } }
+.ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+.d-win, .d-card { color: #1f3038; }
+.d-btn { background: #0d7480; }
+.d-tabs span.is-on { background: #e3f0f1; color: #0b5f69; }
+.d-chip { background: #e3f0f1; color: #0b5f69; }
+.d-thumb { display: grid; place-items: center; }
+.d-thumb svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4d55; border-top: 1px solid rgb(0 0 0 / .06); }
+.d-note__line:first-of-type { border-top: 0; }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e3f0f1; color: #0b5f69; font-style: normal; font-size: 13px; font-weight: 700; }
+.d-note__line b { font-weight: 500; color: #1f3038; }
+.d-score { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 2px; }
+.d-score .d-stat { color: #0d7480; }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+@media (max-width: 639px) { .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 96px; } }
+
+/* the app frame: the weights list beside the map with its 15-minute area */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app .d-win { box-shadow: none; border-radius: 0; height: 100%; background: transparent; }
+.app .d-win__body { min-height: 0; grid-template-columns: 148px 1fr; }
+.app .d-row { grid-template-columns: minmax(0, 1fr) 40px 96px; padding: 8px 2px; }
+@media (max-width: 1279px) { .app .d-row:nth-child(n+9) { display: none; } }
+.app .d-wt { justify-self: end; width: 96px; }
+.app .d-wt .d-bar { margin-top: 0; }
+.app .d-wt .d-bar > i { background: #0d7480; }
+.map-shot { position: absolute; inset: 0; overflow: hidden; background: #eef1f2; }
+/* shortcut: the client's screenshot is cropped in CSS to its map area; swap in a map-only capture when one exists */
+.map-shot img { position: absolute; top: 0; bottom: 0; left: -32.4%; width: 166.7%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .app .d-side { display: none; } .app .d-win__body { grid-template-columns: 1fr; } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app .d-row:nth-child(n+5) { display: none; }
+  .app > .app__pane--open { min-height: 380px; }
+  .app .d-side { display: none; }
+  .app .d-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+  .app > .app__pane--open { min-height: 420px; }
+}
+/* the moment at rest (reduced motion, a short screen): from 1024 the three steps side by side in one screen;
+   640 to 1023 a row per step with a 16:9 picture; a phone stacks them in two screens */
+#ferramentas:not(.is-live) .mo-pc__step h3, #ferramentas:not(.is-live) .mo-pc__step p { text-align: left; }
+@media (min-width: 1024px) {
+  #ferramentas:not(.is-live) .mo-pc__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+  #ferramentas:not(.is-live) .mo-pc__step { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) 0 0; }
+  #ferramentas:not(.is-live) .mo-pc__step p { flex: 1; }
+  #ferramentas:not(.is-live) .mo-pc__step .mo-pc__visual { margin-top: var(--s-4); }
+  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 4 / 3; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 639px) {
+  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 1 / 1; }
+  main > #ferramentas[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
+  #dados .frame--split { aspect-ratio: 16 / 10; }
+  #dados .grid.fill { flex: none; }
+}
+/* the hero window at 1024 to 1279: the list alone, its side bar gone */
+@media (max-width: 1279px) { .ly-piece--main .d-win__body { grid-template-columns: 1fr; } .ly-piece--main .d-side { display: none; } }
+@media (max-width: 639px) { .ly-piece--main .d-tabs { display: none; } .ly-piece--main .d-row:nth-child(n+3) { display: none; } }
+@media (min-width: 640px) and (max-width: 1023px) { #dados .frame--split { aspect-ratio: 16 / 9; } }
+#dados .panel { --p-h: 100%; }
+#dados .frame { background: var(--g-alt); }
+</style>

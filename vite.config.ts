@@ -11,7 +11,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Só as páginas marcadas com prerender = true; as ferramentas são dinâmicas
+			prerender: { crawl: false }
 		})
 	],
 	test: {

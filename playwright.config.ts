@@ -7,7 +7,7 @@ const DATABASE_URL =
 export default defineConfig({
 	testDir: 'tests/e2e',
 	timeout: 60_000,
-	use: { baseURL: 'http://localhost:5199' },
+	use: { baseURL: 'http://localhost:5199', channel: 'chromium' },
 	webServer: {
 		command: 'npx vite dev --port 5199 --strictPort',
 		port: 5199,
