@@ -1,0 +1,10 @@
+node_modules
+.svelte-kit
+build
+data
+cache
+.env
+.git
+.superpowers
+test-results
+playwright-report

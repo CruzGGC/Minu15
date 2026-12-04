@@ -4,3 +4,15 @@ cache/*
 !cache/.htaccess
 config/local_config.php
 .taste-skill/
+
+# SvelteKit
+node_modules/
+/.svelte-kit
+/build
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.superpowers/
+data/
