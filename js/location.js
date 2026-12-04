@@ -22,12 +22,12 @@ const poiIcons = {
     hospitals: { icon: 'hospital', color: '#e74c3c' },
     health_centers: { icon: 'clinic-medical', color: '#e67e22' },
     pharmacies: { icon: 'prescription-bottle-alt', color: '#27ae60' },
-    dentists: { icon: 'tooth', color: '#3498db' },
+    dentists: { icon: 'tooth', color: '#0d7480' },
     
-    schools: { icon: 'school', color: '#3498db' },
-    universities: { icon: 'graduation-cap', color: '#9b59b6' },
+    schools: { icon: 'school', color: '#0d7480' },
+    universities: { icon: 'graduation-cap', color: '#b8436b' },
     kindergartens: { icon: 'baby', color: '#f1c40f' },
-    libraries: { icon: 'book', color: '#34495e' },
+    libraries: { icon: 'book', color: '#2c3c44' },
     
     supermarkets: { icon: 'shopping-basket', color: '#27ae60' },
     malls: { icon: 'shopping-bag', color: '#e67e22' },
@@ -35,9 +35,9 @@ const poiIcons = {
     atms: { icon: 'money-bill-wave', color: '#2ecc71' },
     
     parks: { icon: 'tree', color: '#27ae60' },
-    sports: { icon: 'dumbbell', color: '#3498db' },
+    sports: { icon: 'dumbbell', color: '#0d7480' },
     bus_stops: { icon: 'bus', color: '#f39c12' },
-    police_stations: { icon: 'shield-alt', color: '#34495e' }
+    police_stations: { icon: 'shield-alt', color: '#2c3c44' }
 };
 
 // Inicializa o mapa quando o DOM está totalmente carregado
@@ -884,7 +884,7 @@ function createGenderChart(census) {
             labels: ['Homens', 'Mulheres'],
             datasets: [{
                 data: [males, females],
-                backgroundColor: ['#3498db', '#e74c3c'],
+                backgroundColor: ['#0d7480', '#e74c3c'],
                 borderWidth: 0
             }]
         },
@@ -955,10 +955,10 @@ function createAgeBars(census) {
     
     // Definir grupos etários
     const ageGroups = [
-        { label: '0-14 anos', keys: ['N_INDIVIDUOS_0_14', 'N_INDIVIDUOS_RESIDENT_0A14'], color: '#3498db' },
+        { label: '0-14 anos', keys: ['N_INDIVIDUOS_0_14', 'N_INDIVIDUOS_RESIDENT_0A14'], color: '#0d7480' },
         { label: '15-24 anos', keys: ['N_INDIVIDUOS_15_24', 'N_INDIVIDUOS_RESIDENT_15A24'], color: '#2ecc71' },
         { label: '25-64 anos', keys: ['N_INDIVIDUOS_25_64', 'N_INDIVIDUOS_RESIDENT_25A64'], color: '#f39c12' },
-        { label: '65+ anos', keys: ['N_INDIVIDUOS_65_OU_MAIS', 'N_INDIVIDUOS_RESIDENT_65'], color: '#9b59b6' }
+        { label: '65+ anos', keys: ['N_INDIVIDUOS_65_OU_MAIS', 'N_INDIVIDUOS_RESIDENT_65'], color: '#b8436b' }
     ];
     
     // Obter população total
@@ -1132,7 +1132,7 @@ function drawLocationBoundary(geojson) {
                     locationPolygon = L.geoJSON(geojson.geojsons.municipio, {
                         style: function () {
                             return {
-                                color: '#3498db', // Azul para município
+                                color: '#0d7480', // Azul para município
                                 weight: 3,
                                 opacity: 0.5,
                                 fillOpacity: 0.05,
@@ -1226,19 +1226,19 @@ function drawLocationBoundary(geojson) {
                         style.className = 'freguesia-boundary';
                     } else if (feature.properties.Concelho || feature.properties.concelho || feature.properties.Municipio || feature.properties.municipio) {
                         // Estilo de Concelho/Município
-                        style.color = '#3498db'; // Azul
+                        style.color = '#0d7480'; // Azul
                         style.className = 'concelho-boundary';
                     } else if (feature.properties.Distrito || feature.properties.distrito) {
                         // Estilo de Distrito
-                        style.color = '#9b59b6'; // Roxo
+                        style.color = '#b8436b'; // Roxo
                         style.className = 'distrito-boundary';
                     } else {
                         // Estilo padrão
-                        style.color = '#3498db';
+                        style.color = '#0d7480';
                     }
                 } else {
                     // Estilo padrão
-                    style.color = '#3498db';
+                    style.color = '#0d7480';
                 }
                 
                 return style;
@@ -1710,15 +1710,15 @@ function showLocationTutorial() {
     tutorialBox.style.maxWidth = '550px';
     tutorialBox.style.textAlign = 'left';
     tutorialBox.style.color = '#333';
-    tutorialBox.style.fontFamily = "'Poppins', sans-serif";
+    tutorialBox.style.fontFamily = "'Geist', system-ui, sans-serif";
     
     // Tutorial content
     tutorialBox.innerHTML = `
         <div style="display: flex; align-items: center; margin-bottom: 20px;">
-            <div style="background: #3498db; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 15px;">
+            <div style="background: #0d7480; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 15px;">
                 <i class="fas fa-map-marked-alt" style="color: white; font-size: 24px;"></i>
             </div>
-            <h2 style="margin: 0; color: #2c3e50; font-size: 24px; font-weight: 600;">Explorador de Localização</h2>
+            <h2 style="margin: 0; color: #1f3038; font-size: 24px; font-weight: 600;">Explorador de Localização</h2>
         </div>
         
         <p style="margin-bottom: 20px; line-height: 1.6; color: #555;">
@@ -1726,44 +1726,44 @@ function showLocationTutorial() {
         </p>
         
         <div style="margin-bottom: 25px;">
-            <h3 style="color: #3498db; font-size: 18px; margin-bottom: 10px; border-bottom: 2px solid #3498db; padding-bottom: 5px; display: inline-block;">
+            <h3 style="color: #0d7480; font-size: 18px; margin-bottom: 10px; border-bottom: 2px solid #0d7480; padding-bottom: 5px; display: inline-block;">
                 Como utilizar:
             </h3>
             
             <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                     <span>1</span>
                 </div>
                 <div>
-                    <strong style="font-weight: 600; color: #2c3e50;">Selecione uma localidade</strong> 
-                    <p style="margin-top: 5px; color: #555;">Utilize os menus dropdown no painel lateral para escolher um distrito, concelho e freguesia, ou <span style="background: #f1f8fe; color: #3498db; padding: 0 5px; font-weight: 500;">simplesmente clique diretamente no mapa</span> para selecionar uma localização exata.</p>
+                    <strong style="font-weight: 600; color: #1f3038;">Selecione uma localidade</strong> 
+                    <p style="margin-top: 5px; color: #555;">Utilize os menus dropdown no painel lateral para escolher um distrito, concelho e freguesia, ou <span style="background: #f1f8fe; color: #0d7480; padding: 0 5px; font-weight: 500;">simplesmente clique diretamente no mapa</span> para selecionar uma localização exata.</p>
                 </div>
             </div>
             
             <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                     <span>2</span>
                 </div>
                 <div>
-                    <strong style="font-weight: 600; color: #2c3e50;">Carregue os dados</strong> 
-                    <p style="margin-top: 5px; color: #555;">Após selecionar uma localidade, clique no botão <span style="background: #f1f8fe; color: #3498db; padding: 0 5px; font-weight: 500;">"Carregar Dados"</span> para obter as informações estatísticas da área.</p>
+                    <strong style="font-weight: 600; color: #1f3038;">Carregue os dados</strong> 
+                    <p style="margin-top: 5px; color: #555;">Após selecionar uma localidade, clique no botão <span style="background: #f1f8fe; color: #0d7480; padding: 0 5px; font-weight: 500;">"Carregar Dados"</span> para obter as informações estatísticas da área.</p>
                 </div>
             </div>
             
             <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                     <span>3</span>
                 </div>
                 <div>
-                    <strong style="font-weight: 600; color: #2c3e50;">Explore os dados</strong> 
+                    <strong style="font-weight: 600; color: #1f3038;">Explore os dados</strong> 
                     <p style="margin-top: 5px; color: #555;">Visualize os dados demográficos, compare informações entre os Censos de 2011 e 2021, e veja os limites geográficos da localidade.</p>
                 </div>
             </div>
             
-            <div style="margin-top: 20px; padding: 12px 15px; background: #f8f9fa; border-left: 4px solid #3498db; border-radius: 4px;">
+            <div style="margin-top: 20px; padding: 12px 15px; background: #f8f9fa; border-left: 4px solid #0d7480; border-radius: 4px;">
                 <div style="display: flex; align-items: center;">
                     <i class="fas fa-lightbulb" style="color: #f39c12; margin-right: 10px; font-size: 18px;"></i>
-                    <strong style="color: #2c3e50;">Dica:</strong>
+                    <strong style="color: #1f3038;">Dica:</strong>
                 </div>
                 <p style="margin-top: 8px; color: #555; font-size: 14px;">
                     Ao clicar no mapa, um marcador será colocado e o botão "Carregar Dados" ficará destacado. Clique nele para visualizar os dados dessa localização específica.
@@ -1772,12 +1772,12 @@ function showLocationTutorial() {
         </div>
         
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <label style="display: flex; align-items: center; color: #7f8c8d; cursor: pointer;">
+            <label style="display: flex; align-items: center; color: #5d6b72; cursor: pointer;">
                 <input type="checkbox" id="dont-show-location-tutorial" style="margin-right: 8px;">
                 <span>Não mostrar novamente</span>
             </label>
             
-            <button id="location-tutorial-btn" style="background: #3498db; color: white; border: none; border-radius: 30px; padding: 12px 30px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+            <button id="location-tutorial-btn" style="background: #0d7480; color: white; border: none; border-radius: 30px; padding: 12px 30px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
                 Começar a explorar
             </button>
         </div>
@@ -1809,13 +1809,13 @@ function showLocationTutorial() {
     // Add hover effect to the button
     const tutorialBtn = document.getElementById('location-tutorial-btn');
     tutorialBtn.addEventListener('mouseover', function() {
-        this.style.background = '#2980b9';
+        this.style.background = '#0b5f69';
         this.style.transform = 'translateY(-2px)';
-        this.style.boxShadow = '0 5px 15px rgba(52, 152, 219, 0.4)';
+        this.style.boxShadow = '0 5px 15px rgba(13, 116, 128, 0.4)';
     });
     
     tutorialBtn.addEventListener('mouseout', function() {
-        this.style.background = '#3498db';
+        this.style.background = '#0d7480';
         this.style.transform = 'translateY(0)';
         this.style.boxShadow = 'none';
     });
@@ -1863,7 +1863,7 @@ function highlightKeyElements() {
     panelHighlight.style.left = '0';
     panelHighlight.style.width = '100%';
     panelHighlight.style.height = '100%';
-    panelHighlight.style.boxShadow = '0 0 0 4px rgba(52, 152, 219, 0.7)';
+    panelHighlight.style.boxShadow = '0 0 0 4px rgba(13, 116, 128, 0.7)';
     panelHighlight.style.borderRadius = 'inherit';
     panelHighlight.style.pointerEvents = 'none';
     panelHighlight.style.zIndex = '1000';
@@ -1899,9 +1899,9 @@ function highlightKeyElements() {
         style.id = 'pulse-animation-style';
         style.textContent = `
             @keyframes pulse-animation {
-                0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
-                70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
-                100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+                0% { box-shadow: 0 0 0 0 rgba(13, 116, 128, 0.7); }
+                70% { box-shadow: 0 0 0 10px rgba(13, 116, 128, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(13, 116, 128, 0); }
             }
             .pulse-highlight {
                 animation: pulse-animation 1.5s infinite;
@@ -1935,7 +1935,7 @@ function showMapClickAnimation() {
     clickEffect.style.width = '40px';
     clickEffect.style.height = '40px';
     clickEffect.style.borderRadius = '50%';
-    clickEffect.style.background = 'rgba(52, 152, 219, 0.4)';
+    clickEffect.style.background = 'rgba(13, 116, 128, 0.4)';
     clickEffect.style.transform = 'translate(-50%, -50%) scale(0)';
     clickEffect.style.zIndex = '1000';
     clickEffect.style.pointerEvents = 'none';

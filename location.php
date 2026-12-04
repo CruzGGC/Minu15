@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -85,6 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <!-- CSS Personalizado -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/location.css">
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="location-page">
     <!-- Cabeçalho de Navegação removido conforme solicitado -->
@@ -103,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         </div>
         
         <div class="logo-header">
-            <a href="index.php">
+            <a href="index.html">
                 <img src="images/Minu15.png" alt="Minu15 Logo" class="app-logo">
             </a>
         </div>
@@ -182,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         
         <!-- Adicionado botão "Página Completa" na parte inferior do painel de sobreposição -->
         <div class="panel-section">
-            <a href="#" id="view-full-data" class="btn full-width-btn" style="display: block; padding: 10px 15px; background-color: #3498db; color: white; text-decoration: none; border-radius: 4px; font-weight: 500; text-align: center; margin-top: 15px;">
+            <a href="#" id="view-full-data" class="btn full-width-btn" style="display: block; padding: 10px 15px; background-color: #0d7480; color: white; text-decoration: none; border-radius: 4px; font-weight: 500; text-align: center; margin-top: 15px;">
                 <i class="fas fa-external-link-alt"></i> Página Completa
             </a>
         </div>

@@ -418,12 +418,11 @@ class IdealLocationFinder {
             blur: 15,
             maxZoom: 17,
             gradient: {
-                0.0: '#0000ff',  // Azul para pontuações baixas
-                0.2: '#00ffff',  // Ciano
-                0.4: '#00ff00',  // Verde
-                0.6: '#ffff00',  // Amarelo
-                0.8: '#ff8000',  // Laranja
-                1.0: '#ff0000'   // Vermelho para pontuações altas
+                0.0: '#d7ecee',  // pontuações baixas: verde-azulado claro
+                0.35: '#7cc2c8',
+                0.6: '#0d7480',
+                0.85: '#e0a030',
+                1.0: '#c4502b'   // pontuações altas: laranja escuro
             },
             max: intensity
         }).addTo(this.map);
@@ -680,18 +679,18 @@ class IdealLocationFinder {
         tutorialBox.innerHTML = `
             <div style="position: relative;">
                 <div style="text-align: center; margin-bottom: 25px;">
-                    <div style="width: 70px; height: 70px; background-color: #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px;">
+                    <div style="width: 70px; height: 70px; background-color: #0d7480; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px;">
                         <i class="fas fa-map-pin" style="font-size: 32px; color: white;"></i>
                     </div>
-                    <h2 style="font-size: 24px; color: #2c3e50; margin-bottom: 5px; font-weight: 600;">Localizador Ideal</h2>
-                    <p style="color: #7f8c8d; font-size: 15px;">Encontre os melhores locais para viver com base nas suas necessidades</p>
+                    <h2 style="font-size: 24px; color: #1f3038; margin-bottom: 5px; font-weight: 600;">Localizador Ideal</h2>
+                    <p style="color: #5d6b72; font-size: 15px;">Encontre os melhores locais para viver com base nas suas necessidades</p>
                 </div>
                 
                 <div style="margin-bottom: 25px;">
-                    <div style="background-color: #f0f7ff; border-left: 4px solid #3498db; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <div style="background-color: #f0f7ff; border-left: 4px solid #0d7480; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
                         <div style="display: flex; align-items: center; margin-bottom: 8px;">
-                            <i class="fas fa-info-circle" style="color: #3498db; margin-right: 10px; font-size: 18px;"></i>
-                            <strong style="font-weight: 600; color: #2c3e50;">Conceito</strong>
+                            <i class="fas fa-info-circle" style="color: #0d7480; margin-right: 10px; font-size: 18px;"></i>
+                            <strong style="font-weight: 600; color: #1f3038;">Conceito</strong>
                         </div>
                         <p style="margin: 0; color: #555; font-size: 14px;">
                             O Localizador Ideal é uma ferramenta conceptual que permite descobrir as áreas que melhor satisfazem suas necessidades de acessibilidade a serviços e pontos de interesse. A ferramenta utiliza análises espaciais e algoritmos para gerar um mapa de calor mostrando as áreas mais adequadas.
@@ -700,32 +699,32 @@ class IdealLocationFinder {
                 
                     <div style="margin-bottom: 20px;">
                         <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                            <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                            <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                                 <span style="font-weight: bold;">1</span>
                             </div>
                             <div>
-                                <strong style="font-weight: 600; color: #2c3e50;">Defina um ponto de referência</strong> 
+                                <strong style="font-weight: 600; color: #1f3038;">Defina um ponto de referência</strong> 
                                 <p style="margin-top: 5px; color: #555;">Clique no mapa para definir o ponto de referência da sua busca.</p>
                             </div>
                         </div>
                         
                         <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                            <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                            <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                                 <span style="font-weight: bold;">2</span>
                             </div>
                             <div>
-                                <strong style="font-weight: 600; color: #2c3e50;">Selecione suas necessidades</strong> 
+                                <strong style="font-weight: 600; color: #1f3038;">Selecione suas necessidades</strong> 
                                 <p style="margin-top: 5px; color: #555;">Marque os serviços e pontos de interesse que são importantes para você e defina seu nível de importância (baixa, média, alta ou muito alta).</p>
                             </div>
                         </div>
                         
                         <div style="display: flex; margin-bottom: 15px; align-items: flex-start;">
-                            <div style="background: #3498db; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
+                            <div style="background: #0d7480; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;">
                                 <span style="font-weight: bold;">3</span>
                             </div>
                             <div>
-                                <strong style="font-weight: 600; color: #2c3e50;">Analise os resultados</strong> 
-                                <p style="margin-top: 5px; color: #555;">O <span style="color: #3498db; font-weight: 500;">mapa de calor</span> mostrará as áreas mais adequadas, com marcadores indicando os melhores locais encontrados com base nos seus critérios.</p>
+                                <strong style="font-weight: 600; color: #1f3038;">Analise os resultados</strong> 
+                                <p style="margin-top: 5px; color: #555;">O <span style="color: #0d7480; font-weight: 500;">mapa de calor</span> mostrará as áreas mais adequadas, com marcadores indicando os melhores locais encontrados com base nos seus critérios.</p>
                             </div>
                         </div>
                     </div>
@@ -734,9 +733,9 @@ class IdealLocationFinder {
                 
                 <div style="text-align: center; margin-top: 30px;">
                     <div style="margin-bottom: 20px;">
-                        <button id="ideal-finder-tutorial-btn" style="background-color: #3498db; color: white; border: none; padding: 12px 25px; border-radius: 30px; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; transition: all 0.2s ease;">Começar a explorar</button>
+                        <button id="ideal-finder-tutorial-btn" style="background-color: #0d7480; color: white; border: none; padding: 12px 25px; border-radius: 30px; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; transition: all 0.2s ease;">Começar a explorar</button>
                     </div>
-                    <div style="display: flex; align-items: center; justify-content: center; font-size: 14px; color: #7f8c8d;">
+                    <div style="display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5d6b72;">
                         <input type="checkbox" id="dont-show-ideal-finder-tutorial" style="margin-right: 8px;">
                         <label for="dont-show-ideal-finder-tutorial">Não mostrar novamente</label>
                     </div>
@@ -764,13 +763,13 @@ class IdealLocationFinder {
         // Adicionar efeito hover ao botão
         const tutorialBtn = document.getElementById('ideal-finder-tutorial-btn');
         tutorialBtn.addEventListener('mouseover', function() {
-            this.style.backgroundColor = '#2980b9';
+            this.style.backgroundColor = '#0b5f69';
             this.style.transform = 'translateY(-2px)';
-            this.style.boxShadow = '0 5px 15px rgba(52, 152, 219, 0.4)';
+            this.style.boxShadow = '0 5px 15px rgba(13, 116, 128, 0.4)';
         });
         
         tutorialBtn.addEventListener('mouseout', function() {
-            this.style.backgroundColor = '#3498db';
+            this.style.backgroundColor = '#0d7480';
             this.style.transform = 'translateY(0)';
             this.style.boxShadow = 'none';
         });

@@ -1,11 +1,11 @@
 /* Landing Page Styles */
 :root {
-    --primary-color: #4361ee;
-    --secondary-color: #3a0ca3;
-    --accent-color: #4cc9f0;
+    --primary-color: #0d7480;
+    --secondary-color: #0b5f69;
+    --accent-color: #5fb3ba;
     --success-color: #4ade80;
     --light-color: #f8f9fa;
-    --text-color: #1d3557;
+    --text-color: #1f3038;
     --bg-overlay: rgba(0, 0, 0, 0.5);
 }
 
@@ -20,7 +20,7 @@ html {
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     line-height: 1.6;
     color: var(--text-color);
     overflow-x: hidden;
@@ -39,7 +39,7 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    background-image: linear-gradient(135deg, #4361ee, #3a0ca3, #4cc9f0);
+    background-image: linear-gradient(135deg, #0d7480, #0b5f69, #5fb3ba);
 }
 
 .hero-overlay {
@@ -206,7 +206,7 @@ body {
 
 .nav-link.nav-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+    box-shadow: 0 4px 15px rgba(13, 116, 128, 0.3);
 }
 
 /* About Section */
@@ -427,7 +427,7 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    background-image: linear-gradient(135deg, #3a0ca3, #4cc9f0, #4361ee);
+    background-image: linear-gradient(135deg, #0b5f69, #5fb3ba, #0d7480);
 }
 
 .parallax-overlay {
@@ -694,7 +694,7 @@ body {
 }
 
 .accordion-header:hover {
-    background-color: rgba(67, 97, 238, 0.05);
+    background-color: rgba(13, 116, 128, 0.05);
 }
 
 .accordion-header::after {
@@ -739,7 +739,7 @@ body {
 .form-control:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    box-shadow: 0 0 0 3px rgba(13, 116, 128, 0.2);
 }
 
 .form-control.error {
@@ -971,7 +971,7 @@ body {
 
 .tool-icon {
     font-size: 3rem;
-    color: #4361ee;
+    color: #0d7480;
     margin-bottom: 20px;
     text-align: center;
 }
@@ -991,14 +991,14 @@ body {
 
 .tool-link {
     display: inline-block;
-    color: #4361ee;
+    color: #0d7480;
     font-weight: 500;
     text-decoration: none;
     transition: all 0.3s ease;
 }
 
 .tool-link:hover {
-    color: #3a0ca3;
+    color: #0b5f69;
     transform: translateX(5px);
 }
 
@@ -1053,7 +1053,7 @@ body {
 
 .tech-item i {
     font-size: 2.5rem;
-    color: #4361ee;
+    color: #0d7480;
     margin-bottom: 15px;
 }
 
@@ -1107,7 +1107,7 @@ body {
     bottom: -8px;
     width: 40px;
     height: 2px;
-    background-color: #4361ee;
+    background-color: #0d7480;
 }
 
 .footer-links-column ul {
@@ -1127,7 +1127,7 @@ body {
 }
 
 .footer-links-column ul li a:hover {
-    color: #4361ee;
+    color: #0d7480;
 }
 
 .footer-social h4 {
@@ -1144,7 +1144,7 @@ body {
     bottom: -8px;
     width: 40px;
     height: 2px;
-    background-color: #4361ee;
+    background-color: #0d7480;
 }
 
 .footer-bottom {
@@ -1160,7 +1160,7 @@ body {
 }
 
 .footer-bottom a {
-    color: #4361ee;
+    color: #0d7480;
     text-decoration: none;
     transition: color 0.3s ease;
 }
@@ -1220,7 +1220,7 @@ body {
 
 .feature-card .feature-img i {
     font-size: 3rem;
-    color: #4361ee;
+    color: #0d7480;
 }
 
 /* Ensure the feature cards are of equal height */
