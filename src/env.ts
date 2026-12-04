@@ -1,15 +1,7 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-// Standard Schema mínimo: aceita valor em falta e aplica um valor por omissão (evita depender de valibot)
-const optional = (fallback: string) => ({
-	'~standard': {
-		version: 1 as const,
-		vendor: 'minu15',
-		validate: (value: unknown) => ({
-			value: typeof value === 'string' && value !== '' ? value : fallback
-		})
-	}
-});
+// Todas opcionais: em falta, usa o valor por omissão
+const optional = (fallback: string) => (value: string | undefined) => value || fallback;
 
 export const variables = defineEnvVars({
 	DATABASE_URL: { schema: optional('postgres://postgres:postgres@localhost:5432/minu15') },
