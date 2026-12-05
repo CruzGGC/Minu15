@@ -7,7 +7,12 @@ let client: Sql | undefined;
 
 /** Cliente PostGIS partilhado, criado no primeiro uso. */
 export function db(): Sql {
-	return (client ??= postgres(DATABASE_URL, { max: 10, onnotice: () => {} }));
+	return (client ??= postgres(DATABASE_URL, {
+		max: 10,
+		onnotice: () => {},
+		// Um polígono enorme não pode prender uma ligação do pool
+		connection: { statement_timeout: 15000 }
+	}));
 }
 
 /** Área em WGS84 (isócrona ou círculo de recurso). */

@@ -11,10 +11,10 @@ export const SPEED_M_PER_MIN: Record<Mode, number> = {
 	'driving-car': 500
 };
 
-/** Oeste, sul, este, norte — inclui Açores e Madeira. */
 /** Ponto de partida dos mapas. */
 export const AVEIRO = { lat: 40.6405, lng: -8.6538 };
 
+/** Oeste, sul, este, norte — inclui Açores e Madeira. */
 export const PORTUGAL_BBOX = [-31.6, 32.3, -6.1, 42.2] as const;
 
 const R = 6371008.8;
