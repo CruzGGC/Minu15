@@ -45,3 +45,8 @@ test('POST with no valid types → 400', async () => {
 		body: { message: 'Nenhum tipo de POI válido selecionado' }
 	});
 });
+
+test('POST caps the grid resolution at 60', async () => {
+	const res = await call({ ...CENTRE, pois: [{ type: 'pharmacies', importance: 3 }], mode: 'foot-walking', minutes: 5, resolution: 150 });
+	expect((await res.json()).info.resolution).toBe(60);
+});

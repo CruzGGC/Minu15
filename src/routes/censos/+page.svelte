@@ -28,17 +28,36 @@
 	}
 
 	onMount(async () => {
-		distritos = await api<string[]>('distritos/base').catch(() => []);
+		distritos = await api<string[]>('distritos/base').catch((e: Error) => {
+			error = e.message;
+			return [];
+		});
 	});
 
+	const loadMunicipios = (d: string) =>
+		api<{ municipios: { nome: string }[] }>(`distrito/${enc(d)}/municipios`).then((r) => {
+			if (d === distrito) municipios = r.municipios.map((m) => m.nome);
+		});
+	const loadFreguesias = (m: string) =>
+		api<{ freguesias: string[] }>(`municipio/${enc(m)}/freguesias`).then((r) => {
+			if (m === municipio) freguesias = r.freguesias;
+		});
+
 	/** Carrega os dados de uma seleção; só a mais recente é mostrada. */
-	async function show(make: () => Promise<Selection>) {
+	async function show(make: () => Promise<Selection & { names?: { d: string; m: string; f: string } }>) {
 		const mine = ++seq;
 		loading = true;
 		error = null;
 		try {
-			const s = await make();
-			if (mine === seq) sel = s;
+			const { names, ...s } = await make();
+			if (mine !== seq) return;
+			sel = s;
+			if (names) {
+				// Clique no mapa: os seletores passam a mostrar a freguesia clicada
+				[distrito, municipio, freguesia] = [names.d, names.m, names.f];
+				void loadMunicipios(names.d).catch(() => {});
+				void loadFreguesias(names.m).catch(() => {});
+			}
 		} catch (e) {
 			if (mine === seq) error = (e as Error).message;
 		} finally {
@@ -51,9 +70,7 @@
 		municipios = freguesias = [];
 		if (!distrito) return;
 		const d = distrito;
-		void api<{ municipios: { nome: string }[] }>(`distrito/${enc(d)}/municipios`).then((r) => {
-			if (d === distrito) municipios = r.municipios.map((m) => m.nome);
-		});
+		void loadMunicipios(d).catch(() => {});
 		await show(async () => ({
 			tipo: 'distrito',
 			nome: `Distrito de ${d}`,
@@ -67,9 +84,7 @@
 		freguesias = [];
 		if (!municipio) return;
 		const m = municipio;
-		void api<{ freguesias: string[] }>(`municipio/${enc(m)}/freguesias`).then((r) => {
-			if (m === municipio) freguesias = r.freguesias;
-		});
+		void loadFreguesias(m).catch(() => {});
 		await show(async () => ({
 			tipo: 'municipio',
 			nome: `Município de ${m}`,
@@ -99,10 +114,13 @@
 			const f = base.freguesia;
 			if (!m || !f) throw new Error('Este ponto não pertence a nenhuma freguesia portuguesa.');
 			const data = await api<Record<string, unknown>>(`municipio/${enc(m)}/freguesia/${enc(f)}`);
-			distrito = base.distrito ?? '';
-			municipio = m;
-			freguesia = f;
-			return { tipo: 'gps', nome: `Freguesia de ${f}`, href: `/censos/freguesia/${enc(f)}?municipio=${enc(m)}`, data };
+			return {
+				tipo: 'gps',
+				nome: `Freguesia de ${f}`,
+				href: `/censos/freguesia/${enc(f)}?municipio=${enc(m)}`,
+				data,
+				names: { d: base.distrito ?? '', m, f }
+			};
 		});
 	}
 

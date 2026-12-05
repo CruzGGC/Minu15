@@ -87,6 +87,7 @@ export async function nearestDistances(
 	const step = (2 * radiusDeg) / resolution;
 	// Envelope da grelha alargado por maxDistance (×1,3: em EPSG:3857 as distâncias em Portugal vêm inflacionadas)
 	return db().begin(async (sql) => {
+		await sql`SET LOCAL statement_timeout = '15s'`;
 		const area = sql`ST_Expand(ST_Transform(ST_MakeEnvelope(
 			${center.lng - radiusDeg}::float8, ${center.lat - radiusDeg}::float8,
 			${center.lng + radiusDeg}::float8, ${center.lat + radiusDeg}::float8, 4326), 3857), ${maxDistance * 1.3}::float8)`;

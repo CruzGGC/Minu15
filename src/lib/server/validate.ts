@@ -20,9 +20,18 @@ export function latLng(lat: unknown, lng: unknown): { lat: number; lng: number }
 	return { lat: a, lng: b };
 }
 
-const isPosition = (p: unknown) =>
-	Array.isArray(p) && p.length >= 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n));
-const isRing = (r: unknown) => Array.isArray(r) && r.length >= 4 && r.every(isPosition);
+const isPosition = (p: unknown): p is number[] =>
+	Array.isArray(p) &&
+	p.length >= 2 &&
+	p.every((n) => typeof n === 'number' && Number.isFinite(n)) &&
+	Math.abs(p[0]) <= 180 &&
+	Math.abs(p[1]) <= 90;
+const isRing = (r: unknown) =>
+	Array.isArray(r) &&
+	r.length >= 4 &&
+	r.every(isPosition) &&
+	r[0][0] === r[r.length - 1][0] &&
+	r[0][1] === r[r.length - 1][1];
 const isPolygonCoords = (c: unknown) => Array.isArray(c) && c.length > 0 && c.every(isRing);
 
 /** Polygon/MultiPolygon em WGS84 a partir de uma geometria, Feature ou FeatureCollection (primeira feature). */

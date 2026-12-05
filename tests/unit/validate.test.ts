@@ -41,6 +41,14 @@ describe('areaGeometry', () => {
 		const big = { type: 'Polygon', coordinates: [ring] };
 		expect(httpError(() => areaGeometry(big)).message).toBe('É necessário o GeoJSON da isócrona');
 	});
+	test('rejects coordinates outside lng/lat range', () => {
+		const g = { type: 'Polygon', coordinates: [[[0, 100], [1, 100], [1, 101], [0, 100]]] };
+		expect(httpError(() => areaGeometry(g)).status).toBe(400);
+	});
+	test('rejects a ring that is not closed', () => {
+		const g = { type: 'Polygon', coordinates: [[[-9.2, 38.7], [-9.1, 38.7], [-9.1, 38.8], [-9.2, 38.8]]] };
+		expect(httpError(() => areaGeometry(g)).status).toBe(400);
+	});
 	test('rejects coordinates that are not numbers', () => {
 		expect(httpError(() => areaGeometry({ type: 'Polygon', coordinates: [[['a', 'b']]] })).status).toBe(400);
 	});

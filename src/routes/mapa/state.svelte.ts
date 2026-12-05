@@ -41,6 +41,7 @@ export class MapState {
 
 	// Cada análise tem um número; respostas de análises anteriores são ignoradas
 	#run = 0;
+	#areaPending = false;
 
 	loadWeights(storage: Storage) {
 		this.weights = parseWeights(Object.fromEntries(POI_TYPE_IDS.map((t) => [t, storage.getItem(WEIGHT_KEY(t))])));
@@ -58,6 +59,7 @@ export class MapState {
 		this.error = null;
 		this.place = null;
 		void this.#loadPlace(point, run);
+		this.#areaPending = true;
 		try {
 			const iso = await postJson<GeoJSON.FeatureCollection>('/api/isocrona', {
 				...point,
@@ -71,13 +73,16 @@ export class MapState {
 			if (run !== this.#run) return;
 			this.area = circlePolygon(point.lat, point.lng, SPEED_M_PER_MIN[this.mode] * this.minutes);
 			this.fallback = true;
+		} finally {
+			if (run === this.#run) this.#areaPending = false;
 		}
 		await this.#loadPois(run);
 	}
 
 	/** Volta a contar com a área atual (ao mudar os tipos selecionados). */
 	refresh() {
-		if (this.area) void this.#loadPois(++this.#run);
+		// Com uma isócrona a caminho, analyse() já vai contar com os tipos selecionados nessa altura
+		if (this.area && !this.#areaPending) void this.#loadPois(++this.#run);
 	}
 
 	async #loadPois(run: number) {
