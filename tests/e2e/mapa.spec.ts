@@ -22,6 +22,7 @@ test('click → area, counts, score', async ({ page }) => {
 	await clickMapCentre(page);
 	const stats = page.getByTestId('stats-panel');
 	await expect(stats.getByRole('listitem').filter({ hasText: 'Farmácias' })).toContainText('2');
+	await expect(stats.getByRole('listitem').filter({ hasText: 'Farmácias' }).locator('img.poi-icon')).toBeVisible();
 	const score = Number(await page.getByTestId('score').textContent());
 	expect(score).toBeGreaterThanOrEqual(0);
 	expect(score).toBeLessThanOrEqual(100);

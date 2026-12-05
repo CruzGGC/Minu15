@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { MODES, type Mode } from '#lib/geo.ts';
 	import { CATEGORIES, POI_TYPES, type PoiTypeId } from '#lib/poi.ts';
+	import PoiIcon from '#lib/components/PoiIcon.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import type { MapState } from './state.svelte.ts';
 
@@ -83,6 +84,7 @@
 						checked={s.selected.includes(t.id)}
 						onchange={(e) => toggle(t.id, e.currentTarget.checked)}
 					/>
+					<PoiIcon type={t.id} />
 					{t.label}
 				</label>
 			{/each}

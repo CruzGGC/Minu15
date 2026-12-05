@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { MODES, type Mode } from '#lib/geo.ts';
 	import { CATEGORIES, POI_TYPES, type PoiTypeId } from '#lib/poi.ts';
+	import PoiIcon from '#lib/components/PoiIcon.svelte';
 
 	interface Props {
 		needs: Partial<Record<PoiTypeId, number>>;
@@ -40,6 +41,7 @@
 				<div class="need">
 					<label class="check">
 						<input type="checkbox" checked={t.id in needs} onchange={(e) => toggle(t.id, e.currentTarget.checked)} />
+						<PoiIcon type={t.id} />
 						{t.label}
 					</label>
 					<select

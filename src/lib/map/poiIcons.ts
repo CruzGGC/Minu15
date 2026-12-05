@@ -58,12 +58,16 @@ export function poiIconSvg(type: PoiTypeId, color: string): string {
 </svg>`;
 }
 
+/** O marcador como data URL, para usar num <img>. */
+export const poiIconUrl = (type: PoiTypeId, color: string) =>
+	`data:image/svg+xml;charset=utf-8,${encodeURIComponent(poiIconSvg(type, color))}`;
+
 /** Imagens prontas para o MapLibre, uma por tipo de POI (id = tipo). Só no browser. */
 export async function loadPoiIcons(): Promise<CustomImageSpec[]> {
 	return Promise.all(
 		POI_TYPES.map(async (t) => {
 			const img = new Image(64, 64);
-			img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(poiIconSvg(t.id, t.color))}`;
+			img.src = poiIconUrl(t.id, t.color);
 			await img.decode();
 			return { id: t.id, data: img, options: { pixelRatio: 2 } };
 		})

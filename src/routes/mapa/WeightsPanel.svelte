@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { CATEGORIES, POI_TYPES } from '#lib/poi.ts';
+	import PoiIcon from '#lib/components/PoiIcon.svelte';
 	import type { MapState } from './state.svelte.ts';
 
 	let { s }: { s: MapState } = $props();
@@ -12,7 +13,7 @@
 		<h3>{cat.label}</h3>
 		{#each POI_TYPES.filter((t) => t.category === cat.id) as t (t.id)}
 			<label class="row">
-				<span>{t.label}</span>
+				<span class="name"><PoiIcon type={t.id} size={18} />{t.label}</span>
 				<input
 					type="number"
 					min="1"
@@ -42,6 +43,11 @@
 	h3 {
 		font-size: 0.85rem;
 		margin: 12px 0 4px;
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
 	.row {
 		display: flex;
