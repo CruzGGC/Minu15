@@ -1,6 +1,15 @@
-data/geofabrik/*
-logs/*
-cache/*
-!cache/.htaccess
+# Chave antiga da versão PHP (mantida localmente; a chave atual está em .env)
 config/local_config.php
 .taste-skill/
+
+# SvelteKit
+node_modules/
+/.svelte-kit
+/build
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.superpowers/
+data/
