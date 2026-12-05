@@ -27,10 +27,10 @@ test('click → area, counts, score', async ({ page }) => {
 	expect(score).toBeLessThanOrEqual(100);
 	await expect(page.getByTestId('score-label')).not.toBeEmpty();
 	await expect(stats).toContainText('Arroios');
-	const areaFeatures = await page.evaluate(
-		() => (window as any).__map.querySourceFeatures('area').length
-	);
-	expect(areaFeatures).toBeGreaterThan(0);
+	// The GeoJSON worker fills the source asynchronously, after the panel renders
+	await expect
+		.poll(() => page.evaluate(() => (window as any).__map.querySourceFeatures('area').length))
+		.toBeGreaterThan(0);
 });
 
 test('ORS failure → circle fallback', async ({ page }) => {
