@@ -36,6 +36,7 @@
 	},
 	"dependencies": {
 		"chart.js": "^4.6.2",
+		"lucide-static": "^1.88.0",
 		"maplibre-gl": "^6.21.0",
 		"postgres": "^4.2.0",
 		"svelte-maplibre": "^2.1.0"

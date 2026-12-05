@@ -19,3 +19,39 @@ test('map page renders a MapLibre canvas', async ({ page }) => {
 	await page.waitForFunction(() => (window as any).__map?.loaded(), null, { timeout: 30_000 });
 	expect(errors).toEqual([]);
 });
+
+test('map tools open on Aveiro, centred beside the side panel', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 860 });
+	for (const path of ['/mapa', '/localizador', '/censos']) {
+		await page.goto(path);
+		await page.waitForFunction(() => (window as any).__map?.loaded(), null, { timeout: 30_000 });
+		const view = await page.evaluate(() => {
+			const m = (window as any).__map;
+			return { ...m.getCenter(), zoom: m.getZoom(), left: m.getPadding().left };
+		});
+		expect(Math.abs(view.lng - -8.6538), path).toBeLessThan(0.01);
+		expect(Math.abs(view.lat - 40.6405), path).toBeLessThan(0.01);
+		expect(view.zoom, path).toBeGreaterThanOrEqual(12);
+		expect(view.left, path).toBeGreaterThan(300);
+	}
+});
+
+test('landing and tools use the Minu15 logo', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('.nav__logo img[src$="Minu15-mark.png"]').first()).toBeVisible();
+	await page.goto('/mapa');
+	await expect(page.locator('a.logo img[src$="Minu15-mark.png"]')).toBeVisible();
+	await expect(page.locator('a.logo')).toContainText('Minu15');
+});
+
+test('tools section has a button for each tool', async ({ page }) => {
+	await page.goto('/');
+	const tools = page.locator('#ferramentas');
+	for (const [name, href] of [
+		['Abrir o mapa', '/mapa'],
+		['Abrir o localizador', '/localizador'],
+		['Explorar os Censos', '/censos']
+	]) {
+		await expect(tools.getByRole('link', { name })).toHaveAttribute('href', href);
+	}
+});
