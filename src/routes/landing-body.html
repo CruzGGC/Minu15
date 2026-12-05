@@ -1,12 +1,12 @@
 <!-- type: software
      deal: hero collage, nav nav-centre, close close-type (re-dealt: a six-letter name cannot run line to line), footer footer-dark, rhythm space, buttons solid, mark stack, ground sky, effect none (the lit ground only)
      palette cool-white-slate (teal is the colour of the reachable area on the map, slate the ink of map labels), type geist
-     moments: pinned-chapters in #ferramentas (the three tools, one screenshot each) -->
+     #ferramentas: three cards, one per tool, each with a button that opens it -->
 
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Saltar para o conteúdo</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Minu15</a>
+    <a class="nav__logo" href="#top"><img src="/images/Minu15-mark.png" alt="" width="28" height="28">Minu15</a>
     <nav class="nav__links" aria-label="Principal">
       <div class="nav__item"><a class="nav__link" href="#mapa">Mapa</a></div>
       <div class="nav__item">
@@ -119,29 +119,41 @@
     </div>
   </section>
 
-  <section class="section" id="ferramentas" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="ferramentas-h">
-    <div class="wrap mo-pc__grid">
-      <div class="mo-pc__text">
+  <section class="section tools" id="ferramentas" aria-labelledby="ferramentas-h">
+    <div class="wrap">
+      <div class="tools__head">
         <h2 id="ferramentas-h">3 ferramentas do Minu15</h2>
-        <ol class="mo-pc__steps">
-          <li class="mo-pc__step">
-            <h3>Mede o que fica a 15 minutos</h3>
-            <p>Escolha o modo e o tempo, de 5 a 30 minutos. A área segue as ruas reais e cada serviço lá dentro aparece no mapa.</p>
-            <figure class="mo-pc__visual"><img src="images/landing/2.png" alt="O mapa interativo com a área a 15 minutos e os serviços marcados por categoria" width="1852" height="952" data-source="client" data-subject="Minu15 interactive map"></figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Procura as 5 zonas que servem a sua lista</h3>
-            <p>Marque os serviços de que precisa e a importância de cada um. Um mapa de calor mostra as zonas que melhor respondem; ainda é um conceito.</p>
-            <figure class="mo-pc__visual"><img src="images/landing/5.png" alt="O localizador ideal com um mapa de calor e a segunda melhor zona aberta" width="1849" height="951" data-source="client" data-subject="Minu15 ideal location finder"></figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Mostra os Censos de 2011 e 2021</h3>
-            <p>Escolha distrito, concelho ou freguesia e compare os dois anos: habitantes, idades, edifícios e alojamentos.</p>
-            <figure class="mo-pc__visual"><img src="images/landing/7.png" alt="O concelho de Aveiro com os limites das freguesias e 80 954 habitantes em 2021" width="1849" height="952" data-source="client" data-subject="Minu15 census data explorer"></figure>
-          </li>
-        </ol>
+        <p>Todas usam os mesmos dados do OpenStreetMap e dos Censos, em todo o país.</p>
       </div>
-      <div class="mo-pc__visuals frame"></div>
+      <div class="tools__grid">
+        <article class="tool">
+          <a class="tool__shot" href="/mapa" tabindex="-1" aria-hidden="true"><img src="images/landing/2.png" alt="" loading="lazy" width="1852" height="952"></a>
+          <div class="tool__body">
+            <p class="tool__kicker"><span>01</span>Mapa interativo</p>
+            <h3>Mede o que fica a 15 minutos</h3>
+            <p class="tool__text">Escolha o modo e o tempo, de 5 a 30 minutos. A área segue as ruas reais e cada serviço lá dentro aparece no mapa, com uma nota de 0 a 100.</p>
+            <a class="btn btn--primary" href="/mapa">Abrir o mapa<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+        </article>
+        <article class="tool">
+          <a class="tool__shot" href="/localizador" tabindex="-1" aria-hidden="true"><img src="images/landing/5.png" alt="" loading="lazy" width="1849" height="951"></a>
+          <div class="tool__body">
+            <p class="tool__kicker"><span>02</span>Localizador ideal</p>
+            <h3>Procura as 5 zonas que servem a sua lista</h3>
+            <p class="tool__text">Marque os serviços de que precisa e a importância de cada um. Um mapa de calor mostra as zonas que melhor respondem.</p>
+            <a class="btn btn--primary" href="/localizador">Abrir o localizador<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+        </article>
+        <article class="tool">
+          <a class="tool__shot" href="/censos" tabindex="-1" aria-hidden="true"><img src="images/landing/7.png" alt="" loading="lazy" width="1849" height="952"></a>
+          <div class="tool__body">
+            <p class="tool__kicker"><span>03</span>Censos</p>
+            <h3>Mostra os Censos de 2011 e 2021</h3>
+            <p class="tool__text">Escolha distrito, concelho ou freguesia e compare os dois anos: habitantes, idades, edifícios e alojamentos.</p>
+            <a class="btn btn--primary" href="/censos">Explorar os Censos<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -198,7 +210,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Minu15</a>
+          <a class="nav__logo" href="#top"><img src="/images/Minu15-mark.png" alt="" width="28" height="28">Minu15</a>
           <p class="footer__lede">Acessibilidade urbana em Portugal</p>
         </div>
         <div class="span-2 footer__col"><h3>Ferramentas</h3><ul><li><a href="/mapa">Mapa interativo</a></li><li><a href="/localizador">Localizador ideal</a></li><li><a href="/censos">Dados demográficos</a></li></ul></div>

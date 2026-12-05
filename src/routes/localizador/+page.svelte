@@ -4,6 +4,7 @@
 	import { GeoJSON as GeoJSONSource, HeatmapLayer, Marker } from 'svelte-maplibre';
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import type { Mode } from '#lib/geo.ts';
+	import Logo from '#lib/components/Logo.svelte';
 	import BaseMap from '#lib/map/BaseMap.svelte';
 	import type { PoiTypeId } from '#lib/poi.ts';
 	import Criteria from './Criteria.svelte';
@@ -63,7 +64,7 @@
 <svelte:head><title>Localizador Ideal — Minu15</title></svelte:head>
 
 <main class="map-page">
-	<BaseMap bind:map onclick={(e: MapMouseEvent) => setStart(e.lngLat)}>
+	<BaseMap bind:map onclick={(e: MapMouseEvent) => setStart(e.lngLat)} panel={336}>
 		{#if heatmap}
 			<GeoJSONSource id="heat" data={heatmap}>
 				<HeatmapLayer
@@ -99,7 +100,7 @@
 	</BaseMap>
 
 	<aside class="panel">
-		<a href="/" class="logo"><img src="/images/Minu15.png" alt="Minu15" /></a>
+		<Logo />
 		<p class="hint">
 			{start
 				? `Zona: ${start.lat.toFixed(4)}, ${start.lng.toFixed(4)} — clique no mapa para mudar.`
@@ -138,9 +139,6 @@
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
 		z-index: 2;
-	}
-	.logo img {
-		height: 36px;
 	}
 	.hint {
 		color: var(--muted-color);

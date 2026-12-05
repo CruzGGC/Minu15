@@ -31,6 +31,12 @@ test('click → area, counts, score', async ({ page }) => {
 	await expect
 		.poll(() => page.evaluate(() => (window as any).__map.querySourceFeatures('area').length))
 		.toBeGreaterThan(0);
+	// POIs are drawn as icons (one image per type), not coloured dots
+	const icons = await page.evaluate(() => {
+		const m = (window as any).__map;
+		return { layer: m.getLayer('pois-points')?.type, pharmacy: m.hasImage('pharmacies'), park: m.hasImage('parks') };
+	});
+	expect(icons).toEqual({ layer: 'symbol', pharmacy: true, park: true });
 });
 
 test('ORS failure → circle fallback', async ({ page }) => {

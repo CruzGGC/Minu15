@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { FillLayer, GeoJSON as GeoJSONSource, LineLayer } from 'svelte-maplibre';
 	import { bbox } from '#lib/geo.ts';
+	import Logo from '#lib/components/Logo.svelte';
 	import BaseMap from '#lib/map/BaseMap.svelte';
 	import Sidebar, { type Selection } from './Sidebar.svelte';
 
@@ -131,7 +132,7 @@
 <svelte:head><title>Censos — Minu15</title></svelte:head>
 
 <main class="map-page">
-	<BaseMap {bounds} onclick={onMapClick}>
+	<BaseMap {bounds} onclick={onMapClick} panel={356}>
 		{#if boundary}
 			<GeoJSONSource id="boundary" data={boundary}>
 				<FillLayer paint={{ 'fill-color': '#0d7480', 'fill-opacity': 0.12 }} />
@@ -141,7 +142,7 @@
 	</BaseMap>
 
 	<aside class="panel">
-		<a href="/" class="logo"><img src="/images/Minu15.png" alt="Minu15" /></a>
+		<Logo />
 		<h1>Dados dos Censos</h1>
 		<p class="hint">Censos 2011 e 2021 por distrito, município e freguesia.</p>
 
@@ -190,9 +191,6 @@
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
 		z-index: 2;
-	}
-	.logo img {
-		height: 36px;
 	}
 	h1 {
 		font-size: 1.2rem;

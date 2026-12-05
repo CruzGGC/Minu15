@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 	import { onMount } from 'svelte';
-	import { CircleLayer, FillLayer, GeoJSON, LineLayer, Marker, Popup, SymbolLayer } from 'svelte-maplibre';
+	import { CircleLayer, FillLayer, GeoJSON, LineLayer, Marker, Popup, SymbolLayer, type CustomImageSpec } from 'svelte-maplibre';
+	import Logo from '#lib/components/Logo.svelte';
 	import BaseMap from '#lib/map/BaseMap.svelte';
-	import { POI_TYPES, poiType, type PoiTypeId } from '#lib/poi.ts';
+	import { loadPoiIcons } from '#lib/map/poiIcons.ts';
+	import { poiType, type PoiTypeId } from '#lib/poi.ts';
 	import Controls from './Controls.svelte';
 	import StatsPanel from './StatsPanel.svelte';
 	import WeightsPanel from './WeightsPanel.svelte';
@@ -13,10 +15,14 @@
 	let map = $state<MapLibreMap>();
 	let statsOpen = $state(false);
 
-	onMount(() => s.loadWeights(localStorage));
+	let icons = $state.raw<CustomImageSpec[]>([]);
+
+	onMount(() => {
+		s.loadWeights(localStorage);
+		loadPoiIcons().then((i) => (icons = i), (e) => console.warn('Minu15: ícones dos POIs não carregaram', e));
+	});
 
 	const POI_LAYERS = ['pois-points', 'pois-clusters'];
-	const typeColor = ['match', ['get', 'type'], ...POI_TYPES.flatMap((t) => [t.id, t.color]), '#5d6b72'];
 
 	function analyse(p: { lat: number; lng: number }) {
 		statsOpen = true;
@@ -41,7 +47,7 @@
 <svelte:head><title>Mapa — Minu15</title></svelte:head>
 
 <main class="map-page">
-	<BaseMap bind:map onclick={onMapClick}>
+	<BaseMap bind:map onclick={onMapClick} panel={336} images={icons}>
 		{#if s.area}
 			<GeoJSON id="area" data={{ type: 'Feature', properties: {}, geometry: s.area }}>
 				<FillLayer paint={{ 'fill-color': '#0d7480', 'fill-opacity': 0.12 }} />
@@ -68,16 +74,11 @@
 					layout={{ 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }}
 					paint={{ 'text-color': '#ffffff' }}
 				/>
-				<CircleLayer
+				<SymbolLayer
 					id="pois-points"
 					applyToClusters={false}
 					hoverCursor="pointer"
-					paint={{
-						'circle-color': typeColor as never,
-						'circle-radius': 6,
-						'circle-stroke-width': 1.5,
-						'circle-stroke-color': '#ffffff'
-					}}
+					layout={{ 'icon-image': ['get', 'type'], 'icon-size': 0.85, 'icon-allow-overlap': true }}
 				>
 					<Popup openOn="click">
 						{#snippet children({ data })}
@@ -90,7 +91,7 @@
 							</div>
 						{/snippet}
 					</Popup>
-				</CircleLayer>
+				</SymbolLayer>
 			</GeoJSON>
 		{/if}
 		{#if s.point}
@@ -99,7 +100,7 @@
 	</BaseMap>
 
 	<aside class="panel">
-		<a href="/" class="logo"><img src="/images/Minu15.png" alt="Minu15" /></a>
+		<Logo />
 		<p class="hint">Clique no mapa ou pesquise um local para ver o que fica perto.</p>
 		<Controls {s} onplace={goTo} />
 		<WeightsPanel {s} />
@@ -132,9 +133,6 @@
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
 		z-index: 2;
-	}
-	.logo img {
-		height: 36px;
 	}
 	.hint {
 		color: var(--muted-color);

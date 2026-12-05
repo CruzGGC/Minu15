@@ -35,7 +35,7 @@
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js"><link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js">
 <style>
 /* hero: the lit sky ground of the art frame, one soft light */
 .hero__art { background:
@@ -92,22 +92,7 @@
   .app > .app__pane + .app__pane { border-top: 0; }
   .app > .app__pane--open { min-height: 420px; }
 }
-/* the moment at rest (reduced motion, a short screen): from 1024 the three steps side by side in one screen;
-   640 to 1023 a row per step with a 16:9 picture; a phone stacks them in two screens */
-#ferramentas:not(.is-live) .mo-pc__step h3, #ferramentas:not(.is-live) .mo-pc__step p { text-align: left; }
-@media (min-width: 1024px) {
-  #ferramentas:not(.is-live) .mo-pc__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
-  #ferramentas:not(.is-live) .mo-pc__step { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) 0 0; }
-  #ferramentas:not(.is-live) .mo-pc__step p { flex: 1; }
-  #ferramentas:not(.is-live) .mo-pc__step .mo-pc__visual { margin-top: var(--s-4); }
-  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 4 / 3; }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 16 / 9; }
-}
 @media (max-width: 639px) {
-  #ferramentas:not(.is-live) .mo-pc__visual > img { max-height: none; aspect-ratio: 1 / 1; }
-  main > #ferramentas[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
   #dados .frame--split { aspect-ratio: 16 / 10; }
   #dados .grid.fill { flex: none; }
 }
@@ -117,4 +102,29 @@
 @media (min-width: 640px) and (max-width: 1023px) { #dados .frame--split { aspect-ratio: 16 / 9; } }
 #dados .panel { --p-h: 100%; }
 #dados .frame { background: var(--g-alt); }
+/* #ferramentas: three cards, a screenshot centred on the map, the text and a button to the tool */
+.tools__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-7); }
+.tools__head h2 { margin: 0; }
+.tools__head p { margin: 0; max-width: 38ch; color: var(--p-muted); }
+.tools__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.tool { display: flex; flex-direction: column; background: #fff; border: 1px solid rgb(31 48 56 / .1); border-radius: 16px; overflow: hidden;
+  transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease; }
+.tool:hover { transform: translateY(-3px); border-color: rgb(13 116 128 / .35); box-shadow: 0 18px 40px -20px rgb(31 48 56 / .35); }
+.tool__shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #eef1f2; border-bottom: 1px solid rgb(31 48 56 / .08); }
+/* the screenshots have panels at both edges: crop to the map in the middle */
+.tool__shot img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; transform: scale(1.25); transition: transform .5s ease; }
+.tool:hover .tool__shot img { transform: scale(1.3); }
+.tool__body { display: flex; flex: 1; flex-direction: column; gap: var(--s-3); padding: var(--s-5) var(--s-5) var(--s-6); }
+.tool__kicker { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 500; color: var(--p-accent); }
+.tool__kicker span { font: 500 12px/1 var(--font-mono); padding: 5px 7px; border-radius: 6px; background: #e3f0f1; color: #0b5f69; }
+.tool__body h3 { margin: 0; text-align: left; }
+.tool__text { flex: 1; margin: 0; color: var(--p-muted); }
+.tool__body .btn { align-self: flex-start; margin-top: var(--s-3); }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tools__grid { grid-template-columns: minmax(0, 1fr); }
+  .tool { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .tool__shot { aspect-ratio: auto; border-bottom: 0; border-right: 1px solid rgb(31 48 56 / .08); }
+}
+@media (max-width: 639px) { .tools__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .tool, .tool__shot img { transition: none; } .tool:hover { transform: none; } }
 </style>
