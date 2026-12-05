@@ -11,6 +11,7 @@ export default async function setup() {
 	try {
 		await sql.file('db/init.sql');
 		await sql.file('tests/fixtures/seed.sql');
+		await sql.file('db/init.sql'); // como depois de npm run osm:import: índices nas tabelas OSM
 	} finally {
 		await sql.end();
 	}

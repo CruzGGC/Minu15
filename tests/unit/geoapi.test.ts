@@ -21,7 +21,14 @@ test('rejects .. and empty or odd segments', () => {
 
 import { afterEach, vi } from 'vitest';
 
-vi.mock('#lib/server/cache.ts', () => ({ cached: (_k: string, f: () => unknown) => f() }));
+const stored = vi.hoisted(() => [] as unknown[]);
+vi.mock('#lib/server/cache.ts', () => ({
+	cached: async (_k: string, f: () => unknown) => {
+		const v = await f();
+		stored.push(v);
+		return v;
+	}
+}));
 const geo = await import('#lib/server/geoapi.ts');
 
 afterEach(() => vi.unstubAllGlobals());
@@ -74,4 +81,40 @@ test('proxy route trims the parish list (no geometries)', async () => {
 	const { GET } = await import('../../src/routes/api/geoapi/[...path]/+server.ts');
 	const res = await GET({ params: { path: 'municipio/Lisboa/freguesias' }, setHeaders: () => {} } as never);
 	expect(await res.json()).toEqual({ nome: 'Lisboa', freguesias: ['Ajuda', 'Arroios'] });
+});
+
+test('a GeoAPI { erro } reply is not cached', async () => {
+	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ erro: 'Coordenadas fora de Portugal' }))));
+	stored.length = 0;
+	expect(await geo.geoapiGet('gps/0,0/base')).toBeNull();
+	expect(stored).toEqual([null]);
+});
+
+test('proxy route only serves the paths the app uses', async () => {
+	const fetchMock = vi.fn();
+	vi.stubGlobal('fetch', fetchMock);
+	const { GET } = await import('../../src/routes/api/geoapi/[...path]/+server.ts');
+	for (const path of ['distritos', 'freguesias', 'municipios/base', 'cp/1000-001', 'distrito/Lisboa/freguesias', 'gps/38.7,-9.1']) {
+		const res = await GET({ params: { path }, setHeaders: () => {} } as never).catch((e) => e);
+		expect(res.status, path).toBe(404);
+	}
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('proxy route serves every path the app uses', async () => {
+	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ nome: 'ok', municipios: [], freguesias: [] }))));
+	const { GET } = await import('../../src/routes/api/geoapi/[...path]/+server.ts');
+	for (const path of [
+		'distritos/base',
+		'distrito/Lisboa',
+		'distrito/Lisboa/municipios',
+		'municipio/Vila Real de Santo António',
+		'municipio/Lisboa/freguesias',
+		'municipio/Lisboa/freguesia/Arroios',
+		'gps/38.7,-9.1/base',
+		'gps/38.7,-9.1/base/detalhes'
+	]) {
+		const res = await GET({ params: { path }, setHeaders: () => {} } as never);
+		expect(res.status, path).toBe(200);
+	}
 });

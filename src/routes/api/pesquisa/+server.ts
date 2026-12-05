@@ -20,7 +20,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		});
 		if (!res.ok) return null;
 		const data = await res.json();
-		return (data.features ?? []).map((f: { geometry: { coordinates: [number, number] }; properties: Record<string, string> }) => {
+		if (!data.features?.length) return null; // sem resultados: não guardar (cada erro de escrita seria uma linha)
+		return data.features.map((f: { geometry: { coordinates: [number, number] }; properties: Record<string, string> }) => {
 			const p = f.properties;
 			return {
 				label: [p.name, p.street, p.city, p.state].filter(Boolean).join(', '),

@@ -8,11 +8,18 @@ CREATE TABLE IF NOT EXISTS api_cache (
     expires_at timestamptz NOT NULL
 );
 
+-- Índices nas colunas de etiquetas OSM usadas pelos filtros de src/lib/poi.ts (depois da importação)
 DO $$
+DECLARE
+    t text;
+    c text;
 BEGIN
-    IF to_regclass('public.planet_osm_point') IS NOT NULL THEN
-        CREATE INDEX IF NOT EXISTS idx_planet_osm_point_amenity ON planet_osm_point USING btree (amenity);
-        CREATE INDEX IF NOT EXISTS idx_planet_osm_point_shop ON planet_osm_point USING btree (shop);
-        CREATE INDEX IF NOT EXISTS idx_planet_osm_point_leisure ON planet_osm_point USING btree (leisure);
-    END IF;
+    FOREACH t IN ARRAY ARRAY['planet_osm_point', 'planet_osm_polygon'] LOOP
+        IF to_regclass('public.' || t) IS NOT NULL THEN
+            FOREACH c IN ARRAY ARRAY['amenity', 'shop', 'leisure', 'tourism', 'office'] LOOP
+                EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON %I USING btree (%I) WHERE %I IS NOT NULL',
+                               'idx_' || t || '_' || c, t, c, c);
+            END LOOP;
+        END IF;
+    END LOOP;
 END $$;

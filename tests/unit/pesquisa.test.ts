@@ -1,6 +1,13 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-vi.mock('#lib/server/cache.ts', () => ({ cached: (_k: string, f: () => unknown) => f() }));
+const stored = vi.hoisted(() => [] as unknown[]);
+vi.mock('#lib/server/cache.ts', () => ({
+	cached: async (_k: string, f: () => unknown) => {
+		const v = await f();
+		stored.push(v);
+		return v;
+	}
+}));
 const { GET } = await import('../../src/routes/api/pesquisa/+server.ts');
 
 const call = (q: string) => GET({ url: new URL(`http://x/api/pesquisa?q=${encodeURIComponent(q)}`) } as never);
@@ -25,4 +32,11 @@ test('Photon feature → label, lat, lon, type', async () => {
 test('Photon 503 → []', async () => {
 	vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })));
 	expect(await (await call('rossio')).json()).toEqual([]);
+});
+
+test('an empty Photon result is not cached', async () => {
+	vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ features: [] }))));
+	stored.length = 0;
+	expect(await (await call('xyzzy')).json()).toEqual([]);
+	expect(stored).toEqual([null]);
 });

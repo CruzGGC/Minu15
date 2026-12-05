@@ -41,7 +41,7 @@
 					pois: Object.entries(needs).map(([type, importance]) => ({ type, importance }))
 				})
 			});
-			const data = await res.json();
+			const data = await res.json().catch(() => ({}));
 			if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`);
 			heatmap = data.heatmap;
 			top = data.top;
