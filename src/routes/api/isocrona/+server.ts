@@ -13,8 +13,9 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (!ORS_API_KEY) {
 		return json({ message: 'Chave da API OpenRouteService não configurada' }, { status: 500 });
 	}
-	const lat = Math.round(p.lat * 1e5) / 1e5;
-	const lng = Math.round(p.lng * 1e5) / 1e5;
+	// ~100 m: a isócrona quase não muda e a cache poupa a quota da ORS
+	const lat = Math.round(p.lat * 1e3) / 1e3;
+	const lng = Math.round(p.lng * 1e3) / 1e3;
 
 	let failure = 'erro desconhecido';
 	const data = await cached(`ors:${profile}:${lat}:${lng}:${seconds}`, async () => {

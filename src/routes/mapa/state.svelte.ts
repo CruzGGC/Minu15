@@ -58,7 +58,7 @@ export class MapState {
 		this.loading = true;
 		this.error = null;
 		this.place = null;
-		void this.#loadPlace(point, run);
+		void this.#loadPlace(point);
 		this.#areaPending = true;
 		try {
 			const iso = await postJson<GeoJSON.FeatureCollection>('/api/isocrona', {
@@ -95,6 +95,7 @@ export class MapState {
 			return;
 		}
 		this.loading = true;
+		this.error = null;
 		try {
 			const body = { types: this.selected, area };
 			const [pois, stats] = await Promise.all([
@@ -112,9 +113,10 @@ export class MapState {
 		}
 	}
 
-	async #loadPlace(p: LatLng, run: number) {
+	async #loadPlace(p: LatLng) {
 		const res = await fetch(`/api/geoapi/gps/${p.lat.toFixed(6)},${p.lng.toFixed(6)}/base`).catch(() => null);
 		const data = res?.ok ? await res.json() : null;
-		if (run === this.#run) this.place = data;
+		// Compara o ponto e não #run: refresh() muda #run sem mudar o ponto
+		if (this.point?.lat === p.lat && this.point?.lng === p.lng) this.place = data;
 	}
 }

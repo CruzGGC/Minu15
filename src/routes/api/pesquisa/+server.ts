@@ -30,6 +30,6 @@ export const GET: RequestHandler = async ({ url }) => {
 				type: p.osm_value ?? p.type ?? ''
 			};
 		});
-	}, 2592000).catch(() => null);
+	}, 86400).catch(() => null);
 	return json(places ?? []);
 };

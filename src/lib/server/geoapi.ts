@@ -27,8 +27,7 @@ export async function geoapiGet<T = Record<string, unknown>>(path: string): Prom
 		const json = await res.json();
 		return json && typeof json === 'object' && 'erro' in json ? null : json;
 	});
-	if (!data || typeof data !== 'object' || 'erro' in data) return null;
-	return data as T;
+	return data as T | null;
 }
 
 type Data = Record<string, unknown>;
