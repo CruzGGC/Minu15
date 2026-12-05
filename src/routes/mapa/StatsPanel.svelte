@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { CATEGORIES, POI_TYPES, scoreLabel } from '#lib/poi.ts';
+	import PoiIcon from '#lib/components/PoiIcon.svelte';
 	import type { Mode } from '#lib/geo.ts';
 	import type { MapState } from './state.svelte.ts';
 
@@ -68,7 +69,7 @@
 					<h3><span class="dot" style:background={cat.color}></span>{cat.label}</h3>
 					<ul>
 						{#each types as t (t.id)}
-							<li><span>{t.label}</span><strong>{s.stats.counts[t.id] ?? 0}</strong></li>
+							<li><span class="name"><PoiIcon type={t.id} size={18} />{t.label}</span><strong>{s.stats.counts[t.id] ?? 0}</strong></li>
 						{/each}
 					</ul>
 				</section>
@@ -144,8 +145,14 @@
 		margin: 0;
 		padding: 0;
 	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
 	li {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
 		padding: 3px 0 3px 18px;
 		font-size: 0.9rem;

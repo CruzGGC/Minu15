@@ -55,3 +55,14 @@ test('tools section has a button for each tool', async ({ page }) => {
 		await expect(tools.getByRole('link', { name })).toHaveAttribute('href', href);
 	}
 });
+
+test('side panel lists show each type with its icon', async ({ page }) => {
+	await page.goto('/mapa');
+	await page.waitForFunction(() => (window as any).__map?.loaded(), null, { timeout: 30_000 });
+	await page.locator('details.category summary', { hasText: 'Saúde' }).click();
+	await expect(page.locator('label.check', { hasText: 'Farmácias' }).locator('img.poi-icon')).toBeVisible();
+	await page.locator('details.weights summary').click();
+	await expect(page.locator('label.row', { hasText: 'Farmácias' }).locator('img.poi-icon')).toBeVisible();
+	await page.goto('/localizador');
+	await expect(page.locator('label.check', { hasText: 'Farmácias' }).locator('img.poi-icon')).toBeVisible();
+});
