@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('landing page links to the three tools', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-		'Mapa do que fica a 15 minutos, em Portugal'
+		'O que tenho a 15 minutos?'
 	);
 	for (const href of ['/mapa', '/localizador', '/censos']) {
 		expect(await page.locator(`a[href="${href}"]`).count()).toBeGreaterThan(0);
