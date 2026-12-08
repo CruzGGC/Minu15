@@ -113,7 +113,7 @@
 		color: var(--muted-color);
 	}
 	.error {
-		color: #b42318;
+		color: var(--danger-color);
 	}
 	.report {
 		display: block;

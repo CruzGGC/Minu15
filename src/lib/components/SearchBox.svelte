@@ -90,7 +90,7 @@
 		border: 1px solid var(--line-color);
 		border-radius: 8px;
 		font: inherit;
-		background: #fff;
+		background: var(--panel-color);
 		color: var(--text-color);
 	}
 	ul {
@@ -102,7 +102,7 @@
 		margin: 0;
 		padding: 4px;
 		list-style: none;
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: 8px;
 		box-shadow: var(--box-shadow);
 		max-height: 280px;

@@ -11,6 +11,7 @@
 	import Results, { type TopLocation } from './Results.svelte';
 
 	let map = $state<MapLibreMap>();
+	let dark = $state(false);
 	let start = $state<{ lat: number; lng: number } | null>(null);
 	let needs = $state<Partial<Record<PoiTypeId, number>>>({});
 	let mode = $state<Mode>('foot-walking');
@@ -64,7 +65,7 @@
 <svelte:head><title>Localizador Ideal — Minu15</title></svelte:head>
 
 <main class="map-page">
-	<BaseMap bind:map onclick={(e: MapMouseEvent) => setStart(e.lngLat)} panel={336}>
+	<BaseMap bind:map bind:dark onclick={(e: MapMouseEvent) => setStart(e.lngLat)} panel={336}>
 		{#if heatmap}
 			<GeoJSONSource id="heat" data={heatmap}>
 				<HeatmapLayer
@@ -83,7 +84,7 @@
 							0.7,
 							'#0d7480',
 							1,
-							'#1f3038'
+							dark ? '#a8dde1' : '#1f3038'
 						]
 					}}
 				/>
@@ -134,7 +135,7 @@
 		bottom: 16px;
 		width: 320px;
 		overflow: auto;
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: var(--border-radius);
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
@@ -161,7 +162,7 @@
 		cursor: default;
 	}
 	.error {
-		color: #b42318;
+		color: var(--danger-color);
 		font-size: 0.88rem;
 	}
 	.pin.start {
@@ -175,8 +176,8 @@
 		width: 26px;
 		height: 26px;
 		border-radius: 50%;
-		background: #fff;
-		color: var(--primary-color);
+		background: var(--panel-color);
+		color: var(--link-color);
 		border: 2px solid var(--primary-color);
 		display: grid;
 		place-items: center;

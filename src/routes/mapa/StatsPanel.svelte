@@ -86,7 +86,7 @@
 		bottom: 16px;
 		width: 340px;
 		overflow: auto;
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: var(--border-radius);
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
@@ -126,7 +126,7 @@
 	.score-value {
 		font-size: 2.6rem;
 		font-weight: 600;
-		color: var(--primary-color);
+		color: var(--link-color);
 		font-variant-numeric: tabular-nums;
 	}
 	.score-label {

@@ -281,7 +281,7 @@
 		box-shadow: var(--box-shadow);
 	}
 	.card {
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: var(--border-radius);
 		box-shadow: var(--box-shadow);
 		padding: 20px 22px;

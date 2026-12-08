@@ -186,7 +186,7 @@
 		bottom: 16px;
 		width: 340px;
 		overflow: auto;
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: var(--border-radius);
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
@@ -214,7 +214,7 @@
 		padding: 8px 10px;
 		border: 1px solid var(--line-color);
 		border-radius: 8px;
-		background: #fff;
+		background: var(--panel-color);
 	}
 	.results {
 		border-top: 1px solid var(--line-color);
