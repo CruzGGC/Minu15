@@ -8,7 +8,7 @@
 		font-weight: 600;
 		font-size: 1.15rem;
 		letter-spacing: -0.02em;
-		color: #1a4d36;
+		color: var(--logo-color);
 		text-decoration: none;
 	}
 </style>

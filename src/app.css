@@ -12,10 +12,51 @@
     --muted-color: #5d6b72;
     --line-color: rgba(31, 48, 56, 0.12);
     --surface-color: #ecf0f2;
+    --panel-color: #fff;
+    --link-color: #0d7480;
+    --danger-color: #b42318;
+    --logo-color: #1a4d36;
+    --switch-off-color: #c9d2d6;
     --border-radius: 12px;
     --box-shadow: 0 0 0 1px rgba(31, 48, 56, 0.08), 0 12px 32px -18px rgba(31, 48, 56, 0.35);
     --transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
 }
+
+/* Tema escuro: ligado pelo mapa base "Escuro" (BaseMap.svelte põe data-theme no <html>).
+   Ardósia esverdeada, a mesma família do mapa escuro; o teal sobe um pouco para ler sobre o fundo. */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --primary-color: #138894;
+    --secondary-color: #5fb3ba;
+    --body-color: #0f1619;
+    --panel-color: #172124;
+    --link-color: #5fb3ba;
+    --surface-color: #1e2a2e;
+    --text-color: #e3eaec;
+    --muted-color: #95a5ab;
+    --line-color: rgba(227, 234, 236, 0.12);
+    --danger-color: #f97066;
+    --logo-color: #e3eaec;
+    --switch-off-color: #3a484d;
+    --box-shadow: 0 0 0 1px rgba(227, 234, 236, 0.08), 0 12px 32px -18px rgba(0, 0, 0, 0.8);
+}
+:root[data-theme='dark'] .logo img { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+/* Controlos do MapLibre (zoom, escala, créditos, popups) no tema escuro */
+:root[data-theme='dark'] .maplibregl-ctrl-group { background: var(--panel-color); box-shadow: var(--box-shadow); }
+:root[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: var(--line-color); }
+:root[data-theme='dark'] .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--surface-color); }
+:root[data-theme='dark'] .maplibregl-ctrl-icon,
+:root[data-theme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+:root[data-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-attrib,
+:root[data-theme='dark'] .maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(23, 33, 36, 0.85); color: var(--muted-color); }
+:root[data-theme='dark'] .maplibregl-ctrl-attrib a { color: var(--muted-color); }
+:root[data-theme='dark'] .maplibregl-ctrl-scale { background: rgba(23, 33, 36, 0.85); color: var(--text-color); border-color: var(--muted-color); }
+:root[data-theme='dark'] .maplibregl-popup-content { background: var(--panel-color); color: var(--text-color); box-shadow: var(--box-shadow); }
+:root[data-theme='dark'] .maplibregl-popup-close-button { color: var(--muted-color); }
+:root[data-theme='dark'] [class*='anchor-bottom'] .maplibregl-popup-tip { border-top-color: var(--panel-color); }
+:root[data-theme='dark'] [class*='anchor-top'] .maplibregl-popup-tip { border-bottom-color: var(--panel-color); }
+:root[data-theme='dark'] .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--panel-color); }
+:root[data-theme='dark'] .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--panel-color); }
 
 body { font-family: 'Geist', system-ui, sans-serif; color: var(--text-color); background: var(--body-color); font-feature-settings: "tnum" 0; }
 h1, h2, h3, h4, h5 { font-weight: 500; letter-spacing: -0.01em; color: var(--text-color); }
@@ -23,4 +64,4 @@ h1, h2, h3, h4, h5 { font-weight: 500; letter-spacing: -0.01em; color: var(--tex
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
-a { color: var(--primary-color); }
+a { color: var(--link-color); }

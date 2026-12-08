@@ -114,7 +114,7 @@
 		padding: 8px 4px;
 		border: 1px solid var(--line-color);
 		border-radius: 8px;
-		background: #fff;
+		background: var(--panel-color);
 		color: var(--text-color);
 		font: inherit;
 		cursor: pointer;
@@ -161,7 +161,7 @@
 		background: none;
 		border: 0;
 		padding: 0;
-		color: var(--primary-color);
+		color: var(--link-color);
 		font: inherit;
 		font-size: 0.85rem;
 		cursor: pointer;

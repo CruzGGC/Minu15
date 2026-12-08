@@ -13,6 +13,7 @@
 
 	const s = new MapState();
 	let map = $state<MapLibreMap>();
+	let dark = $state(false);
 	let statsOpen = $state(false);
 
 	let icons = $state.raw<CustomImageSpec[]>([]);
@@ -47,7 +48,7 @@
 <svelte:head><title>Mapa — Minu15</title></svelte:head>
 
 <main class="map-page">
-	<BaseMap bind:map onclick={onMapClick} panel={336} images={icons}>
+	<BaseMap bind:map bind:dark onclick={onMapClick} panel={336} images={icons}>
 		{#if s.area}
 			<GeoJSON id="area" data={{ type: 'Feature', properties: {}, geometry: s.area }}>
 				<FillLayer paint={{ 'fill-color': '#0d7480', 'fill-opacity': 0.12 }} />
@@ -63,7 +64,7 @@
 					applyToClusters
 					hoverCursor="pointer"
 					paint={{
-						'circle-color': '#1f3038',
+						'circle-color': dark ? '#2b6f77' : '#1f3038',
 						'circle-opacity': 0.85,
 						'circle-radius': ['step', ['get', 'point_count'], 14, 50, 18, 200, 24]
 					}}
@@ -128,7 +129,7 @@
 		bottom: 16px;
 		width: 320px;
 		overflow: auto;
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: var(--border-radius);
 		box-shadow: var(--box-shadow);
 		padding: 16px 18px;
@@ -156,7 +157,7 @@
 		position: absolute;
 		left: 50%;
 		transform: translateX(-50%);
-		background: #fff;
+		background: var(--panel-color);
 		border-radius: 999px;
 		box-shadow: var(--box-shadow);
 		padding: 8px 16px;
@@ -170,7 +171,7 @@
 		bottom: 40px;
 	}
 	.notice.error {
-		color: #b42318;
+		color: var(--danger-color);
 	}
 	.popup {
 		font-family: 'Geist', system-ui, sans-serif;
